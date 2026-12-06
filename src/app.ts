@@ -1,4 +1,6 @@
 import { generate } from "./generation.js";
+import { JobStore } from "./jobs.js";
+import { JobScheduler } from "./job-scheduler.js";
 import { Admission } from "./admission.js";
 import { authenticator, readLimits, type Limits } from "./security.js";
 import { randomUUID } from "node:crypto";
@@ -23,6 +25,7 @@ import {
 import { Registry } from "./registry.js";
 
 export interface AppOptions {
+  jobStorage?: { directory: string; budget?: number };
   registry?: Registry;
   clients?: string;
   limits?: Limits;
@@ -62,7 +65,21 @@ export function createApp(options: AppOptions = {}): FastifyInstance {
     }
     return payload;
   });
-  app.addHook("preClose", async () => admission.shutdown());
+  const store = options.jobStorage
+    ? new JobStore(options.jobStorage.directory, {
+        ...options.jobStorage,
+        report: (stats) =>
+          app.log.info({ jobs: stats }, "job storage maintenance"),
+      })
+    : undefined;
+  const jobs = store
+    ? new JobScheduler(store, admission, registry, limits, verify.permits)
+    : undefined;
+  app.addHook("preClose", async () => {
+    if (jobs) await jobs.shutdown();
+    else admission.shutdown();
+  });
+  app.addHook("onClose", async () => store?.close());
   const metadata = new WeakMap<
     FastifyRequest,
     {

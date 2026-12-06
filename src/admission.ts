@@ -14,11 +14,21 @@ export class Admission {
   private readonly waiting = new Set<Waiter>();
   private closed = false;
   constructor(private readonly limits: Limits) {}
+  /** Checks capacity synchronously before a new durable job is committed. */
+  assertCapacity() {
+    if (this.closed) throw new GatewayError("PROVIDER_NOT_READY");
+    if (
+      this.active.size >= this.limits.active &&
+      this.waiting.size >= this.limits.waiting
+    )
+      throw new GatewayError("QUEUE_FULL");
+  }
   async run<T>(
     requestId: string,
     client: AbortSignal,
     work: (ctx: ExecutionContext) => Promise<T>,
     onAdmit?: (queued: boolean) => void,
+    durableDeadline?: number,
   ): Promise<T> {
     if (this.closed) throw new GatewayError("PROVIDER_NOT_READY");
     client.throwIfAborted();
@@ -26,10 +36,13 @@ export class Admission {
     const queued = this.active.size >= this.limits.active;
     if (!queued) this.active.add(controller);
     else {
-      if (this.waiting.size >= this.limits.waiting)
+      if (
+        durableDeadline === undefined &&
+        this.waiting.size >= this.limits.waiting
+      )
         throw new GatewayError("QUEUE_FULL");
       await new Promise<void>((resolve, reject) => {
-        const expiresAt = Date.now() + this.limits.queueMs;
+        const expiresAt = durableDeadline ?? Date.now() + this.limits.queueMs;
         const cleanup = () => {
           clearTimeout(timer);
           client.removeEventListener("abort", cancel);
@@ -55,7 +68,7 @@ export class Admission {
           },
           cancel,
         };
-        const timer = setTimeout(cancel, this.limits.queueMs);
+        const timer = setTimeout(cancel, Math.max(0, expiresAt - Date.now()));
         this.waiting.add(waiter);
         client.addEventListener("abort", cancel, { once: true });
       });

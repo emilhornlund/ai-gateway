@@ -1,7 +1,7 @@
 import { readJsonSetting } from "./config.js";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
-import { GatewayError, operation } from "./contracts.js";
+import { GatewayError, operation, type Operation } from "./contracts.js";
 
 const integer = (max: number, initial: number) =>
   z.int().min(1).max(max).default(initial);
@@ -44,7 +44,7 @@ export function authenticator(raw?: string) {
     digest: hash(token),
     operations,
   }));
-  return (header: string | undefined) => {
+  const authenticate = (header: string | undefined) => {
     const match = /^Bearer ([A-Za-z0-9._~-]{32,256})$/i.exec(header ?? "");
     if (!match?.[1]) throw new GatewayError("UNAUTHENTICATED");
     const digest = hash(match[1]);
@@ -52,6 +52,10 @@ export function authenticator(raw?: string) {
     if (!record) throw new GatewayError("UNAUTHENTICATED");
     return { id: record.id, operations: record.operations };
   };
+  return Object.assign(authenticate, {
+    permits: (id: string, op: Operation) =>
+      records.some((r) => r.id === id && r.operations.includes(op)),
+  });
 }
 /** Enforces the limit in UTF-8 bytes, including multibyte input. */
 export function checkBytes(value: string, max: number) {

@@ -3,7 +3,6 @@ import { apiProvider } from "./providers/openai.js";
 import { codexProvider } from "./providers/codex.js";
 import { readLimits } from "./security.js";
 import { readRoutes, Registry } from "./registry.js";
-import { JobStore } from "./jobs.js";
 import { createApp } from "./app.js";
 
 const routes = readRoutes(process.env.GATEWAY_ROUTES);
@@ -40,15 +39,16 @@ const app = createApp({
   clients: process.env.GATEWAY_CLIENTS ?? "[]",
   limits,
   log: true,
+  ...(process.env.GATEWAY_JOBS_DIR !== undefined
+    ? {
+        jobStorage: {
+          directory: process.env.GATEWAY_JOBS_DIR,
+          budget: Number(process.env.GATEWAY_JOB_STORAGE_BYTES ?? 268435456),
+        },
+      }
+    : {}),
   registry: new Registry(routes, { ...providers, ...api }),
 });
-if (process.env.GATEWAY_JOBS_DIR !== undefined) {
-  const store = new JobStore(process.env.GATEWAY_JOBS_DIR, {
-    budget: Number(process.env.GATEWAY_JOB_STORAGE_BYTES ?? 268435456),
-    report: (stats) => app.log.info({ jobs: stats }, "job storage maintenance"),
-  });
-  app.addHook("onClose", async () => store.close());
-}
 const bind = process.env.GATEWAY_BIND ?? "127.0.0.1";
 if (bind !== "127.0.0.1" && bind !== "0.0.0.0")
   throw new Error("Invalid GATEWAY_BIND");
