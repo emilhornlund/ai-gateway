@@ -1,3 +1,8 @@
+[![Check on main](https://github.com/emilhornlund/ai-gateway/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/emilhornlund/ai-gateway/actions/workflows/check.yml?query=branch%3Amain)
+[![Latest release](https://img.shields.io/github/v/release/emilhornlund/ai-gateway?display_name=tag&color=0969da)](https://github.com/emilhornlund/ai-gateway/releases/latest)
+[![Node.js 24.18.0](https://img.shields.io/badge/Node.js-24.18.0-339933?logo=node.js&logoColor=white)](#run-locally)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 # AI Gateway
 
 A private, single-operator HTTP service for text, JSON Schema-constrained results and single images. The primary provider is the official Codex SDK using runtime-managed ChatGPT authentication. An independently configured OpenAI API provider supports text, structured results and images with explicit billing approval. The service never falls back between them.
