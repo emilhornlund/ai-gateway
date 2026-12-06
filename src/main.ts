@@ -1,3 +1,4 @@
+import { apiProvider } from "./providers/openai.js";
 import { codexProvider } from "./providers/codex.js";
 import { readLimits } from "./security.js";
 import { readRoutes, Registry } from "./registry.js";
@@ -17,11 +18,20 @@ const providers = Object.values(routes).some(
       ),
     }
   : {};
+const api = Object.values(routes).some((route) => route.provider === "openai")
+  ? {
+      openai: apiProvider(
+        process.env.GATEWAY_API_BILLING,
+        process.env.OPENAI_API_KEY,
+        limits,
+      ),
+    }
+  : {};
 const app = createApp({
   clients: process.env.GATEWAY_CLIENTS ?? "[]",
   limits,
   log: true,
-  registry: new Registry(routes, providers),
+  registry: new Registry(routes, { ...providers, ...api }),
 });
 await app.listen({ host: "127.0.0.1", port: 8080 });
 for (const signal of ["SIGTERM", "SIGINT"] as const) {

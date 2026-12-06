@@ -28,3 +28,9 @@ GATEWAY_LIMITS is a non-secret JSON object. Omitted entries use these defaults.
 Example: `{"active":1,"waiting":2}`. Expired queued calls never start. Active slots remain reserved during cancellation cleanup. Shutdown aborts waiting and active calls. The service does not retry generation.
 
 GATEWAY_LIMITS.outputTokens defaults to 4096 and accepts 1–32768 tokens. Codex checks the reported completion usage before returning a result and rejects over-budget or unmetered turns. The pinned SDK has no upstream per-turn output token parameter, so this check cannot cap subscription consumption before the turn completes. The gateway applies independent execution deadlines and byte limits.
+
+## Optional OpenAI API billing
+
+The gateway creates the official OpenAI client only for an explicitly routed openai operation with GATEWAY_API_BILLING set to enabled and a nonempty OPENAI_API_KEY. Billing is disabled by default. A route without explicit billing approval fails startup; a missing key leaves an explicitly enabled provider locally unready. A key alone activates nothing. Use runtime secret injection. The adapter fixes the official API origin, disables SDK logging and retries, requests store=false and supplies the configured output-token limit.
+
+To smoke test voluntarily, set a small token budget, configure one route and select a supported model in an account with an operator-approved spending budget. Use a short non-sensitive prompt and check the returned provider and usage. Usage fields are counts, not prices. A completed call can incur API charges independently of ChatGPT. Remove the route and billing setting to disable future API calls. CI uses an injected SDK transport.
