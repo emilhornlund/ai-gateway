@@ -1,6 +1,6 @@
 [![Check on main](https://github.com/emilhornlund/ai-gateway/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/emilhornlund/ai-gateway/actions/workflows/check.yml?query=branch%3Amain)
 [![Latest release](https://img.shields.io/github/v/release/emilhornlund/ai-gateway?display_name=tag&color=0969da)](https://github.com/emilhornlund/ai-gateway/releases/latest)
-[![Node.js 24.18.0](https://img.shields.io/badge/Node.js-24.18.0-339933?logo=node.js&logoColor=white)](#run-locally)
+[![Node.js 24.23.0](https://img.shields.io/badge/Node.js-24.23.0-339933?logo=node.js&logoColor=white)](#run-locally)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 # AI Gateway
@@ -9,7 +9,7 @@ A private, single-operator HTTP service for text, JSON Schema-constrained result
 
 ## Run locally
 
-Use Node.js 24.18.0 and pnpm 12.23.0. With no settings, the gateway listens on loopback, exposes its local health probes and denies access to private operations.
+Use Node.js 24.23.0 and pnpm 12.26.0. With no settings, the gateway listens on loopback, exposes its local health probes and denies access to private operations.
 
 ```sh
 pnpm install --frozen-lockfile

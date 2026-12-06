@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@12.23.0",
+  "packageManager": "pnpm@12.26.0",
   "scripts": {
     "version:bump": "sh scripts/bump-version.sh",
     "lint": "eslint src test examples",
@@ -25,7 +25,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@fission-ai/openspec": "2.2.0",
+    "@fission-ai/openspec": "2.3.0",
     "@seriousme/openapi-schema-validator": "2.12.0",
     "@types/node": "24.19.4",
     "eslint": "10.16.0",
@@ -35,6 +35,7 @@
     "vitest": "5.1.2"
   },
   "engines": {
-    "node": "24.18.0"
+    "node": "24.23.0",
+    "pnpm": "12.26.0"
   }
 }

@@ -6,6 +6,12 @@ The repository includes a [Compose example](../../infra/ai-gateway/compose.yaml)
 
 Verify the credential directory is owned by UID 1000 with mode 0700 before login. Use `docker compose exec --user node -e CODEX_HOME=/var/lib/ai-gateway/codex ai-gateway node node_modules/@openai/codex/bin/codex.js login --device-auth` for interactive operator login. Substitute `login status` or `logout` when required. Never share the credential volume between replicas or expose it in logs or backups without encryption.
 
+## Dependency maintenance
+
+Dependabot checks npm packages, GitHub Actions and the Docker base image weekly. Minor and patch version updates are grouped per ecosystem after a seven-day cooldown. Security updates use their own groups. Enable Dependabot alerts and security updates in repository settings to receive security PRs.
+
+Keep the root pnpm lockfile in single-document form so GitHub can index its dependency graph. When changing pnpm, update both its package manager pin and its engine requirement. CI and Docker install the version from the package manager pin. For Node updates, keep the Docker image, runtime engine, development setup and Node type definitions on the same supported major.
+
 ## CI and releases
 
 Pull requests targeting main and pushes to main run the read-only **Check** workflow. It runs the repository gates and builds and smoke-tests the Linux amd64 production image. If branch protection previously required the separate Container job, select the Check workflow’s `verify` job as the required check.

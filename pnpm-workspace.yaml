@@ -1,0 +1,6 @@
+# Use a single lockfile document so GitHub can index dependencies for security updates.
+pmOnFail: ignore
+
+# OpenSpec's skills dependency still requests tar 7. Remove when it supports tar 8.
+overrides:
+  "skills>tar": "8.1.3"
