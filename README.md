@@ -17,6 +17,8 @@ pnpm build
 pnpm start
 ```
 
+Local startup reads the repository’s `.env` automatically. If you already have one, run `pnpm start` and use the token from your `GATEWAY_CLIENTS` entry for private requests. Restart after editing the file. Exported shell variables take precedence.
+
 From another terminal, run `curl --fail http://127.0.0.1:8080/api/v1/health`. To enable generation, provision a client, select server-side capability routes, and complete the appropriate provider authentication. Local readiness checks do not submit inference requests.
 
 ## Operations
