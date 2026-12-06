@@ -79,3 +79,12 @@ The operator SHALL be able to request a patch, minor or major bump with one loca
 
 - **WHEN** the manifest already has pending edits or the increment is unsupported
 - **THEN** the command stops before changing the manifest or making a commit.
+
+### Requirement: Scheduled dependency updates
+
+The repository SHALL configure weekly dependency update checks for root npm packages, GitHub Actions and the Docker base image, with grouped minor and patch updates and separate security updates.
+
+#### Scenario: Dependency maintenance
+
+- **WHEN** Dependabot checks supported dependencies
+- **THEN** version updates use a seven-day cooldown and each ecosystem permits five open version-update pull requests, with Node type updates restricted to the supported runtime major.
