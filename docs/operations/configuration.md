@@ -44,3 +44,5 @@ Generate a distinct token for each client in your secret manager. A client entry
 ```
 
 GATEWAY_CODEX_HOME is a non-secret absolute path, defaulting to /var/lib/ai-gateway/codex; its contents are sensitive. OPENAI_API_KEY is an optional secret with no default. GATEWAY_API_BILLING is unset by default and must equal enabled for a paid route. See [private deployment](deployment.md) for the network bind and credential volume.
+
+Each object in GATEWAY_ROUTES, GATEWAY_CLIENTS and GATEWAY_LIMITS must have unique property names. Repeating a route, provider or budget field fails startup even when one spelling uses a JSON escape. Structured request schema bytes are checked before compiling the restricted validator. An oversized schema returns HTTP 413.

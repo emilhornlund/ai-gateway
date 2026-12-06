@@ -1,3 +1,4 @@
+import { readJsonSetting } from "./config.js";
 import { z } from "zod";
 import {
   GatewayError,
@@ -21,11 +22,7 @@ export type Routes = z.infer<typeof routesSchema>;
 
 /** Reads the server-owned routing table. Invalid configuration fails startup without including values in errors. */
 export function readRoutes(raw: string | undefined): Routes {
-  try {
-    return routesSchema.parse(JSON.parse(raw ?? "{}"));
-  } catch {
-    throw new Error("Invalid GATEWAY_ROUTES");
-  }
+  return readJsonSetting(routesSchema, raw ?? "{}", "GATEWAY_ROUTES");
 }
 
 /** Context shared by all adapter calls. The deadline is Unix time in milliseconds. */

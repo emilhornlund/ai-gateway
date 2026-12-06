@@ -41,8 +41,14 @@ export async function generate(
   } else if (op === "structured" && provider.structured) {
     const request = requests.structured.parse(body),
       handler = provider.structured;
+    let serialized: string;
+    try {
+      serialized = JSON.stringify(request.schema);
+    } catch {
+      throw new GatewayError("INVALID_REQUEST");
+    }
+    checkBytes(serialized, limits.schemaBytes);
     validate = outputValidator(request.schema);
-    checkBytes(JSON.stringify(request.schema), limits.schemaBytes);
     execute = (ctx) => handler(request, route.model, ctx);
   } else if (op === "image" && provider.image) {
     const request = requests.image.parse(body),

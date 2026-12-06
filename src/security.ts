@@ -1,3 +1,4 @@
+import { readJsonSetting } from "./config.js";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { GatewayError, operation } from "./contracts.js";
@@ -21,21 +22,14 @@ const client = z.strictObject({
   token: z.string().regex(/^[A-Za-z0-9._~-]{32,256}$/),
   operations: z.array(operation).max(3),
 });
-function config<T>(schema: z.ZodType<T>, raw: string, name: string): T {
-  try {
-    return schema.parse(JSON.parse(raw));
-  } catch {
-    throw new Error("Invalid " + name);
-  }
-}
 /** Validates byte, token, queue and time budgets before the server starts. */
 export function readLimits(raw?: string) {
-  return config(limits, raw ?? "{}", "GATEWAY_LIMITS");
+  return readJsonSetting(limits, raw ?? "{}", "GATEWAY_LIMITS");
 }
 const hash = (token: string) => createHash("sha256").update(token).digest();
 /** Builds a local verifier storing token digests and client permissions. */
 export function authenticator(raw?: string) {
-  const clients = config(
+  const clients = readJsonSetting(
     z.array(client).max(128),
     raw ?? "[]",
     "GATEWAY_CLIENTS",
