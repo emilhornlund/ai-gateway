@@ -6,7 +6,7 @@ import { GatewayError, operation } from "./contracts.js";
 const integer = (max: number, initial: number) =>
   z.int().min(1).max(max).default(initial);
 const limits = z.strictObject({
-  active: integer(32, 1),
+  active: integer(32, 2),
   waiting: z.int().min(0).max(256).default(8),
   queueMs: integer(300000, 30000),
   executionMs: integer(900000, 180000),

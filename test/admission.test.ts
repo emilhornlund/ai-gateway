@@ -4,7 +4,7 @@ import { Admission } from "../src/admission.js";
 import { authenticator, readLimits } from "../src/security.js";
 import { createApp } from "../src/app.js";
 it("holds an aborted slot until work terminates and removes cancelled queued work", async () => {
-  const q = new Admission(readLimits('{"waiting":1}'));
+  const q = new Admission(readLimits('{"active":1,"waiting":1}'));
   const host = new AbortController(),
     disconnected = new AbortController();
   const finish = Promise.withResolvers<void>();
@@ -27,7 +27,9 @@ it("holds an aborted slot until work terminates and removes cancelled queued wor
 it("expires queued and active work and rejects admission on shutdown", async () => {
   vi.useFakeTimers();
   try {
-    const q = new Admission(readLimits('{"queueMs":5,"executionMs":10}'));
+    const q = new Admission(
+      readLimits('{"active":1,"queueMs":5,"executionMs":10}'),
+    );
     const signal = new AbortController().signal;
     const one = q.run(
       "a",
@@ -127,4 +129,16 @@ it("logs authenticated metadata while excluding tokens and payloads", async () =
   } finally {
     await app.close();
   }
+});
+
+it("shares two default slots and queues the third until completion", async () => {
+  const q = new Admission(readLimits());
+  const gate = Promise.withResolvers<void>();
+  const work = vi.fn(() => gate.promise);
+  const signal = new AbortController().signal;
+  const calls = ["a", "b", "c"].map((id) => q.run(id, signal, work));
+  expect(work).toHaveBeenCalledTimes(2);
+  gate.resolve();
+  await Promise.all(calls);
+  expect(work).toHaveBeenCalledTimes(3);
 });

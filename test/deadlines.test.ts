@@ -6,7 +6,9 @@ import { readLimits } from "../src/security.js";
 it("skips an expired FIFO entry when its timer callback is delayed", async () => {
   const clock = vi.spyOn(Date, "now").mockReturnValue(0);
   try {
-    const q = new Admission(readLimits('{"queueMs":100,"executionMs":1000}'));
+    const q = new Admission(
+      readLimits('{"active":1,"queueMs":100,"executionMs":1000}'),
+    );
     const signal = new AbortController().signal;
     const finish = Promise.withResolvers<void>();
     const first = q.run("active", signal, () => finish.promise);

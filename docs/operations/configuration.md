@@ -24,7 +24,7 @@ GATEWAY_LIMITS is a non-secret JSON object. Omitted entries use these defaults.
 
 | Setting | Default | Range |
 | --- | ---: | --- |
-| active | 1 | 1–32 |
+| active | 2 | 1–32 |
 | waiting | 8 | 0–256 |
 | queueMs | 30000 | 1–300000 ms |
 | executionMs | 180000 | 1–900000 ms |
