@@ -24,3 +24,12 @@ The service SHALL dispatch authorized text and structured requests to their conf
 
 - **WHEN** an adapter returns malformed, oversized or nonconforming data or reports incomplete generation
 - **THEN** the service returns a normalized error without disclosing partial output.
+
+### Requirement: Check schema bytes before compilation
+
+The service SHALL reject structured schemas exceeding the configured byte budget before constructing a validator or invoking the provider.
+
+#### Scenario: Oversized schema with unsupported keywords
+
+- **WHEN** a structured request contains a schema larger than the configured maximum
+- **THEN** the gateway returns PAYLOAD_TOO_LARGE before schema compilation and generation.
