@@ -6,6 +6,14 @@ Generation and discovery deny anonymous requests. Responses to errors carry a st
 
 ## Text and structured requests
 
+Use `GET /api/v1/capabilities` to discover one entry per authorized operation/provider/model choice and its allowed reasoning efforts. Select a pair in the POST body:
+
+```json
+{"prompt":"Give a short greeting","route":{"provider":"codex","model":"gpt-6.2-sol"},"reasoningEffort":"low"}
+```
+
+The same `route` and `reasoningEffort` fields work on structured requests alongside `schema`. You may omit `route` when exactly one choice exists. Multiple choices require a selector. A partial or unknown pair, or an effort outside that pair’s configured list, returns HTTP 400 before inference. A failed selection never triggers another provider.
+
 A configured text adapter receives `{"prompt":"Give a short greeting","reasoningEffort":"low"}`. The optional reasoning choice is low, medium or high and must be supported by the configured model. A successful response contains requestId, provider, model, data.text and usage when the provider supplies it.
 
 Structured requests add a schema. The root must be a closed object. Declare properties, list every property in required and set additionalProperties to false. Supported children are closed objects, arrays with items, string, integer, number and boolean. The gateway allows at most 8 levels, 64 schema nodes and 32 properties per object. Property names start with an ASCII letter and contain up to 64 letters, digits or underscores. Prototype-sensitive keys, references, patterns, composition and unrecognized keywords are rejected. Validation never fetches references, adds defaults or coerces values.

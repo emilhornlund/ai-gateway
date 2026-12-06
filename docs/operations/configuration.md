@@ -6,6 +6,14 @@
 {"text":{"provider":"codex","model":"OPERATOR_MODEL","required":true,"reasoningEfforts":["low","medium"]}}
 ```
 
+For text and structured, configure a single route object or a nonempty array. Each provider/model pair must be unique within its operation. Image accepts a single object. Example local configuration (replace the second model with one available to your account):
+
+```dotenv
+GATEWAY_ROUTES={"text":[{"provider":"codex","model":"gpt-6.2-sol","reasoningEfforts":["low","medium"]},{"provider":"codex","model":"YOUR_OTHER_MODEL","reasoningEfforts":["high"]}],"structured":{"provider":"codex","model":"gpt-6.2-sol","reasoningEfforts":["low"]}}
+```
+
+With multiple choices, each request must select one explicitly. When migrating existing callers, send their original selector before adding the second route. Client permissions apply to the entire operation: adding a billed OpenAI option makes it selectable by every client authorized for that operation. All OpenAI options require the billing settings below.
+
 An empty table disables all generation. The optional reasoningEfforts array allows model-specific low, medium and high settings for text or structured requests. Omit it to use the provider default and reject caller overrides. Model IDs may contain letters, digits, dot, colon, underscore and hyphen, up to 128 characters. Configure credentials separately from routing settings.
 
 ## Clients and limits

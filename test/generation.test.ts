@@ -113,3 +113,86 @@ it("sanitizes failed calls and rejects oversized and incomplete outputs", async 
     await app.close();
   }
 });
+
+it.each(["text", "structured"] as const)(
+  "selects only the requested %s provider/model and validates its effort",
+  async (op) => {
+    const local = {
+      provider: "codex",
+      model: "model-a",
+      reasoningEfforts: ["low"],
+    };
+    const second = { ...local, model: "model-b" };
+    const paid = {
+      provider: "openai",
+      model: "model-a",
+      reasoningEfforts: ["high"],
+    };
+    const routes = readRoutes(JSON.stringify({ [op]: [local, second, paid] }));
+    const adapter = () => ({
+      ready: vi.fn(async () => true),
+      text: vi.fn(async () => ({ data: { text: "fixture" } })),
+      structured: vi.fn(async () => ({ data: { value: { count: 1 } } })),
+    });
+    const codex = adapter(),
+      openai = adapter();
+    const app = createApp({
+      registry: new Registry(routes, { codex, openai }),
+      authorize: () => [op],
+    });
+    const payload =
+      op === "text"
+        ? { prompt: "fixture" }
+        : { prompt: "fixture", schema: object("count", "integer") };
+    const send = (extra: object) =>
+      app.inject({
+        method: "POST",
+        url: "/api/v1/generate/" + op,
+        payload: { ...payload, ...extra },
+      });
+    try {
+      expect(
+        (await app.inject("/api/v1/capabilities")).json().capabilities,
+      ).toEqual([local, second, paid].map((r) => ({ operation: op, ...r })));
+      for (const invalid of [
+        {},
+        { route: { model: "model-a" } },
+        { route: { provider: "codex", model: "unknown" } },
+        { route: { provider: "openai", model: "model-b" } },
+        {
+          route: { provider: "openai", model: "model-a" },
+          reasoningEffort: "low",
+        },
+      ]) {
+        expect((await send(invalid)).json().error.code).toBe("INVALID_REQUEST");
+      }
+      expect(codex.ready).not.toHaveBeenCalled();
+      expect(openai.ready).not.toHaveBeenCalled();
+      for (const choice of [second, paid]) {
+        const route = { provider: choice.provider, model: choice.model };
+        const response = await send({
+          route,
+          reasoningEffort: choice.reasoningEfforts[0],
+        });
+        expect(response.statusCode).toBe(200);
+        expect(response.json()).toMatchObject(route);
+        const selected = choice.provider === "codex" ? codex : openai;
+        expect(selected[op]).toHaveBeenCalledWith(
+          expect.objectContaining({
+            reasoningEffort: choice.reasoningEfforts[0],
+          }),
+          choice.model,
+          expect.anything(),
+        );
+      }
+      openai.ready.mockResolvedValue(false);
+      expect(
+        (await send({ route: { provider: "openai", model: "model-a" } })).json()
+          .error.code,
+      ).toBe("PROVIDER_NOT_READY");
+      expect(codex.ready).toHaveBeenCalledTimes(1);
+    } finally {
+      await app.close();
+    }
+  },
+);

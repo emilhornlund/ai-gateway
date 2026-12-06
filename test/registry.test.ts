@@ -5,6 +5,9 @@ import { readFile } from "node:fs/promises";
 it("rejects unknown providers, ambiguous inputs and unavailable adapters", () => {
   for (const raw of [
     '{"text":{"provider":"fake","model":"a"}}',
+    '{"text":[]}',
+    '{"structured":[{"provider":"codex","model":"a"},{"provider":"codex","model":"a"}]}',
+    '{"image":[{"provider":"openai","model":"a"}]}',
     "[]",
     "{",
     '{"unknown":{}}',

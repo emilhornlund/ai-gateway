@@ -3,6 +3,7 @@ import {
   GatewayError,
   modelId,
   requests,
+  routeSelector,
   results,
   usage,
   type Operation,
@@ -21,11 +22,14 @@ export async function generate(
   admission: Admission,
   id: string,
   signal: AbortSignal,
-  onAdmit?: (queued: boolean) => void,
+  onAdmit?: (queued: boolean, route: z.infer<typeof routeSelector>) => void,
 ) {
   const input = requests[op].parse(body);
   checkBytes(input.prompt, limits.promptBytes);
-  const { route, provider } = registry.resolve(op);
+  const { route, provider } = registry.resolve(
+    op,
+    "route" in input ? input.route : undefined,
+  );
   if (
     "reasoningEffort" in input &&
     input.reasoningEffort &&
@@ -95,6 +99,6 @@ export async function generate(
         model: parsed.data.model ?? route.model,
       };
     },
-    onAdmit,
+    (queued) => onAdmit?.(queued, route),
   );
 }

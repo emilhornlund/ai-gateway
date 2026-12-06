@@ -10,6 +10,7 @@ import {
   errorBody,
   operation,
   reasoning,
+  routeSelector,
   imageSizes,
   imageFormats,
   imageQualities,
@@ -158,7 +159,7 @@ export function createApp(options: AppOptions = {}): FastifyInstance {
                   z.object({
                     operation,
                     model: z.string(),
-                    provider: z.enum(["codex", "openai"]),
+                    provider: routeSelector.shape.provider,
                     reasoningEfforts: z.array(reasoning).optional(),
                     sizes: z.array(imageSizes).optional(),
                     formats: z.array(imageFormats).optional(),
@@ -172,23 +173,18 @@ export function createApp(options: AppOptions = {}): FastifyInstance {
       },
       async (req) => ({
         capabilities: allowed(req).flatMap((op) => {
-          const route = registry.routes[op];
-          return route
-            ? [
-                {
-                  operation: op,
-                  model: route.model,
-                  provider: route.provider,
-                  ...(op === "image"
-                    ? {
-                        sizes: imageSizes.options,
-                        formats: imageFormats.options,
-                        qualities: imageQualities.options,
-                      }
-                    : { reasoningEfforts: route.reasoningEfforts ?? [] }),
-                },
-              ]
-            : [];
+          return (registry.routes[op] ?? []).map((route) => ({
+            operation: op,
+            model: route.model,
+            provider: route.provider,
+            ...(op === "image"
+              ? {
+                  sizes: imageSizes.options,
+                  formats: imageFormats.options,
+                  qualities: imageQualities.options,
+                }
+              : { reasoningEfforts: route.reasoningEfforts ?? [] }),
+          }));
         }),
       }),
     );
@@ -232,11 +228,9 @@ export function createApp(options: AppOptions = {}): FastifyInstance {
           },
         },
         async (req, reply) => {
-          const route = registry.routes[op];
           metadata.set(req, {
             ...metadata.get(req),
             capability: op,
-            ...(route ? { provider: route.provider, model: route.model } : {}),
           });
           const connection = new AbortController();
           const abort = () =>
@@ -252,9 +246,11 @@ export function createApp(options: AppOptions = {}): FastifyInstance {
               admission,
               req.id,
               connection.signal,
-              (queued) =>
+              (queued, route) =>
                 metadata.set(req, {
                   ...metadata.get(req),
+                  provider: route.provider,
+                  model: route.model,
                   queueOutcome: queued ? "admitted_after_wait" : "admitted",
                 }),
             );

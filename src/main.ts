@@ -7,16 +7,16 @@ import { createApp } from "./app.js";
 
 const routes = readRoutes(process.env.GATEWAY_ROUTES);
 const limits = readLimits(process.env.GATEWAY_LIMITS);
+const image = routes.image?.[0];
 if (
-  routes.image &&
-  (routes.image.provider !== "openai" ||
-    !imageModels.has(routes.image.model) ||
-    routes.image.reasoningEfforts)
+  image &&
+  (image.provider !== "openai" ||
+    !imageModels.has(image.model) ||
+    image.reasoningEfforts)
 )
   throw new Error("Unsupported image route");
-const providers = Object.values(routes).some(
-  (route) => route.provider === "codex",
-)
+const configured = Object.values(routes).flatMap((options) => options ?? []);
+const providers = configured.some((route) => route.provider === "codex")
   ? {
       codex: codexProvider(
         process.env.GATEWAY_CODEX_HOME ?? "/var/lib/ai-gateway/codex",
@@ -26,7 +26,7 @@ const providers = Object.values(routes).some(
       ),
     }
   : {};
-const api = Object.values(routes).some((route) => route.provider === "openai")
+const api = configured.some((route) => route.provider === "openai")
   ? {
       openai: apiProvider(
         process.env.GATEWAY_API_BILLING,

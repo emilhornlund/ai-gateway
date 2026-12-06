@@ -2,7 +2,7 @@ import { expect, it, vi } from "vitest";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { runTurn, codexError } from "../src/providers/codex-turn.js";
+import { runTurn, codexError, jobSchema } from "../src/providers/codex-turn.js";
 import { codexProvider } from "../src/providers/codex.js";
 it("maps one scoped SDK turn, usage, schema and reasoning without ambient keys", async () => {
   const signal = new AbortController().signal;
@@ -123,4 +123,29 @@ it("terminates a live worker and its child and removes turn scratch before retur
     controller.abort();
     await rm(dir, { recursive: true, force: true });
   }
+});
+
+it("passes only execution fields to the strict Codex worker for selected routes", async () => {
+  const provider = codexProvider("/unused", 100, async (_home, input) => {
+    const job = jobSchema.parse(input);
+    expect(job.model).toBe("fixture");
+    expect(job.reasoningEffort).toBe("medium");
+    return { text: job.schema ? "{}" : "fixture" };
+  });
+  const input = {
+    prompt: "hello",
+    route: { provider: "codex", model: "fixture" },
+    reasoningEffort: "medium",
+  } as const;
+  const ctx = {
+    requestId: "id",
+    signal: new AbortController().signal,
+    deadline: Date.now() + 1000,
+  };
+  await expect(provider.text?.(input, "fixture", ctx)).resolves.toMatchObject({
+    data: { text: "fixture" },
+  });
+  await expect(
+    provider.structured?.({ ...input, schema: {} }, "fixture", ctx),
+  ).resolves.toMatchObject({ data: { value: {} } });
 });

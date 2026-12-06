@@ -3,15 +3,24 @@ import { z } from "zod";
 export const operation = z.enum(["text", "structured", "image"]);
 export type Operation = z.infer<typeof operation>;
 export const modelId = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/);
+export const routeSelector = z.strictObject({
+  provider: z.enum(["codex", "openai"]),
+  model: modelId,
+});
 export const reasoning = z.enum(["low", "medium", "high"]);
 export const imageSizes = z.enum(["1024x1024", "1536x1024", "1024x1536"]);
 export const imageFormats = z.enum(["png", "jpeg", "webp"]);
 export const imageQualities = z.enum(["low", "medium", "high"]);
 const prompt = z.string().min(1);
 export const requests = {
-  text: z.strictObject({ prompt, reasoningEffort: reasoning.optional() }),
+  text: z.strictObject({
+    prompt,
+    route: routeSelector.optional(),
+    reasoningEffort: reasoning.optional(),
+  }),
   structured: z.strictObject({
     prompt,
+    route: routeSelector.optional(),
     reasoningEffort: reasoning.optional(),
     schema: z.record(z.string(), z.unknown()),
   }),

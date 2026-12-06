@@ -696,6 +696,27 @@
                     "type": "string",
                     "minLength": 1
                   },
+                  "route": {
+                    "type": "object",
+                    "properties": {
+                      "provider": {
+                        "type": "string",
+                        "enum": [
+                          "codex",
+                          "openai"
+                        ]
+                      },
+                      "model": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                      }
+                    },
+                    "required": [
+                      "provider",
+                      "model"
+                    ],
+                    "additionalProperties": false
+                  },
                   "reasoningEffort": {
                     "type": "string",
                     "enum": [
@@ -1293,6 +1314,27 @@
                   "prompt": {
                     "type": "string",
                     "minLength": 1
+                  },
+                  "route": {
+                    "type": "object",
+                    "properties": {
+                      "provider": {
+                        "type": "string",
+                        "enum": [
+                          "codex",
+                          "openai"
+                        ]
+                      },
+                      "model": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                      }
+                    },
+                    "required": [
+                      "provider",
+                      "model"
+                    ],
+                    "additionalProperties": false
                   },
                   "reasoningEffort": {
                     "type": "string",

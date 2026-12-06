@@ -108,18 +108,18 @@ export function codexProvider(
       (pending ??= probe().finally(() => {
         pending = undefined;
       })),
-    text: async (input, model, ctx) => {
+    text: async ({ prompt, reasoningEffort }, model, ctx) => {
       const { text, usage } = await run(
         home,
-        { ...input, model, maxBytes, maxTokens },
+        { prompt, reasoningEffort, model, maxBytes, maxTokens },
         ctx,
       );
       return { data: { text }, ...(usage ? { usage } : {}) };
     },
-    structured: async (input, model, ctx) => {
+    structured: async ({ prompt, schema, reasoningEffort }, model, ctx) => {
       const { text, usage } = await run(
         home,
-        { ...input, model, maxBytes, maxTokens },
+        { prompt, schema, reasoningEffort, model, maxBytes, maxTokens },
         ctx,
       );
       try {
