@@ -10,3 +10,5 @@
 **/*.key
 **/auth.json
 **/.codex
+!scripts/
+!scripts/codex-exec.mjs

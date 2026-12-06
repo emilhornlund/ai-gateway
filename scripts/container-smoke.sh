@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+engine=${CONTAINER_ENGINE:-docker}
+image=${1:-ai-gateway:local}
+id=$("$engine" run -d --init --network none --read-only --cap-drop ALL --security-opt no-new-privileges --memory 768m --pids-limit 128 --tmpfs /tmp:rw,nosuid,nodev,size=128m,mode=1777 "$image")
+trap '"$engine" rm -f "$id" >/dev/null' EXIT
+"$engine" exec "$id" node --input-type=module -e '
+import assert from "node:assert/strict";
+import {existsSync} from "node:fs";
+import {setTimeout} from "node:timers/promises";
+assert.notEqual(process.getuid(),0);
+for(const file of ["/app/.git","/app/.env","/app/.pnpm-store","/app/node_modules/vitest","/app/node_modules/typescript"]) assert.equal(existsSync(file),false);
+for(let attempt=0;attempt<30;attempt++){
+ try{if((await fetch("http://127.0.0.1:8080/api/v1/health")).ok)break;}catch{}
+ await setTimeout(100);
+}
+for(const [path,status] of [["health",200],["ready",200],["capabilities",401]])assert.equal((await fetch("http://127.0.0.1:8080/api/v1/"+path)).status,status);
+'
+"$engine" stop -t 10 "$id" >/dev/null
+test "$("$engine" inspect --format '{{.State.ExitCode}}' "$id")" = 0

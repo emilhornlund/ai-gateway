@@ -1,0 +1,24 @@
+services:
+  ai-gateway:
+    image: ghcr.io/emilhornlund/ai-gateway:${GATEWAY_TAG:?set an immutable release SHA tag}
+    container_name: ai-gateway
+    init: true
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=128m,mode=1777
+    mem_limit: 768m
+    cpus: 2
+    pids_limit: 128
+    stop_grace_period: 15s
+    env_file: .env.runtime
+    volumes:
+      - credentials:/var/lib/ai-gateway/codex
+    networks: [core-network]
+volumes:
+  credentials:
+networks:
+  core-network:
+    external: true

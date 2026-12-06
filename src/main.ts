@@ -33,7 +33,10 @@ const app = createApp({
   log: true,
   registry: new Registry(routes, { ...providers, ...api }),
 });
-await app.listen({ host: "127.0.0.1", port: 8080 });
+const bind = process.env.GATEWAY_BIND ?? "127.0.0.1";
+if (bind !== "127.0.0.1" && bind !== "0.0.0.0")
+  throw new Error("Invalid GATEWAY_BIND");
+await app.listen({ host: bind, port: 8080 });
 for (const signal of ["SIGTERM", "SIGINT"] as const) {
   process.once(signal, () => void app.close());
 }
