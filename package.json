@@ -5,6 +5,7 @@
   "type": "module",
   "packageManager": "pnpm@12.23.0",
   "scripts": {
+    "version:bump": "sh scripts/bump-version.sh",
     "lint": "eslint src test examples",
     "format:check": "prettier --check src test examples \"scripts/*.mjs\" *.json *.mjs",
     "typecheck": "tsc --noEmit",
