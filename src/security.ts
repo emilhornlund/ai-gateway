@@ -12,6 +12,7 @@ const limits = z.strictObject({
   bodyBytes: integer(16777216, 1048576),
   promptBytes: integer(1048576, 65536),
   schemaBytes: integer(262144, 32768),
+  outputTokens: integer(32768, 4096),
   outputBytes: integer(33554432, 8388608),
 });
 export type Limits = z.infer<typeof limits>;

@@ -26,3 +26,5 @@ GATEWAY_LIMITS is a non-secret JSON object. Omitted entries use these defaults.
 | outputBytes | 8388608 | 1–33554432 bytes |
 
 Example: `{"active":1,"waiting":2}`. Expired queued calls never start. Active slots remain reserved during cancellation cleanup. Shutdown aborts waiting and active calls. The service does not retry generation.
+
+GATEWAY_LIMITS.outputTokens defaults to 4096 and accepts 1–32768 tokens. Codex checks the reported completion usage before returning a result and rejects over-budget or unmetered turns. The pinned SDK has no upstream per-turn output token parameter, so this check cannot cap subscription consumption before the turn completes. The gateway applies independent execution deadlines and byte limits.

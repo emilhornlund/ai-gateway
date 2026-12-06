@@ -188,6 +188,9 @@ importers:
       '@fastify/swagger':
         specifier: 9.9.5
         version: 9.9.5
+      '@openai/codex':
+        specifier: 0.174.0
+        version: 0.174.0
       '@openai/codex-sdk':
         specifier: 0.174.0
         version: 0.174.0
