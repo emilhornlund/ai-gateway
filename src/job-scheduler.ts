@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { GatewayError, type Operation } from "./contracts.js";
-import { JobStore, fingerprint } from "./jobs.js";
+import { JobStore, fingerprint, resultReservation } from "./jobs.js";
 import { Admission } from "./admission.js";
 import { prepareGeneration } from "./generation.js";
 import type { Registry } from "./registry.js";
@@ -76,8 +76,10 @@ export class JobScheduler {
             this.limits,
           );
           const result = await prepared.run(ctx);
+          const size = Buffer.byteLength(JSON.stringify(result));
           if (
-            Buffer.byteLength(JSON.stringify(result)) > this.limits.outputBytes
+            size > this.limits.outputBytes ||
+            resultReservation(size) > job.reserve
           )
             throw new GatewayError("INVALID_OUTPUT");
           return result;
@@ -114,7 +116,7 @@ export class JobScheduler {
   /** Stop dispatch, abort active work and wait for its terminal write before closing SQLite. */
   async shutdown() {
     this.closing = true;
-    this.admission.shutdown();
+    await this.admission.shutdown();
     await Promise.all(this.work);
   }
 }

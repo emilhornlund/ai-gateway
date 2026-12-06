@@ -27,3 +27,4 @@ script_dir=$(dirname "$0")
 "$engine" exec -i -w /app/scripts "$id" node --input-type=module < "$script_dir/check-codex-cancellation.mjs"
 "$engine" stop -t 10 "$id" >/dev/null
 test "$("$engine" inspect --format '{{.State.ExitCode}}' "$id")" = 0
+"$script_dir/container-jobs-smoke.sh" "$image"

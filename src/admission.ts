@@ -13,6 +13,7 @@ export class Admission {
   private readonly active = new Set<AbortController>();
   private readonly waiting = new Set<Waiter>();
   private closed = false;
+  private readonly drained = Promise.withResolvers<void>();
   constructor(private readonly limits: Limits) {}
   /** Checks capacity synchronously before a new durable job is committed. */
   assertCapacity() {
@@ -92,6 +93,7 @@ export class Admission {
       clearTimeout(timer);
       client.removeEventListener("abort", abort);
       this.active.delete(controller);
+      if (this.closed && this.active.size === 0) this.drained.resolve();
       for (const waiter of this.waiting) {
         waiter.start();
         if (this.active.size >= this.limits.active) break;
@@ -103,5 +105,7 @@ export class Admission {
     for (const waiter of this.waiting) waiter.cancel();
     for (const controller of this.active)
       controller.abort(new GatewayError("PROVIDER_NOT_READY"));
+    if (this.active.size === 0) this.drained.resolve();
+    return this.drained.promise;
   }
 }

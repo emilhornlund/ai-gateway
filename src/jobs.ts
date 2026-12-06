@@ -24,6 +24,7 @@ const queued = z.object({
   op: jobOperation,
   payload: z.string(),
   due: z.number(),
+  reserve: z.number(),
 });
 
 function normalize(value: unknown): unknown {
@@ -36,6 +37,11 @@ function normalize(value: unknown): unknown {
     );
   }
   return value;
+}
+
+/** Reserve payload space plus room for SQLite overflow pages and metadata. */
+export function resultReservation(bytes: number) {
+  return Math.ceil(bytes * 1.02) + 16384;
 }
 
 /** Fingerprints validated JSON including operation, independent of object key order. */
@@ -196,7 +202,7 @@ export class JobStore {
   ) {
     const jobId = randomUUID();
     // Allow room for SQLite overflow pages, row metadata and index updates.
-    const reserve = Math.ceil(outputBytes * 1.02) + 16384;
+    const reserve = resultReservation(outputBytes);
     const needed =
       reserve + Math.ceil(Buffer.byteLength(payload) * 1.02) + 32768;
     const fits = () => {
@@ -241,7 +247,7 @@ export class JobStore {
     this.expireQueue();
     return this.db
       .prepare(
-        "SELECT jobId,owner,op,payload,due FROM jobs WHERE status='queued' ORDER BY seq",
+        "SELECT jobId,owner,op,payload,due,reserve FROM jobs WHERE status='queued' ORDER BY seq",
       )
       .all()
       .map((row) => queued.parse(row));

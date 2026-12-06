@@ -1,3 +1,4 @@
+import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { mkdtempSync, rmSync, statSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -77,5 +78,38 @@ it("automatically removes idle rows and reclaims database and WAL space across f
     expect(store.stats().deleted).toBe(8 * (cycle + 1));
     expect(snapshot()[0]).toBeLessThan(before);
     expect(snapshot()[1]).toBe(0);
+  }
+});
+
+it("purges a multi-batch idle backlog while preserving pending work and live terminal results", async () => {
+  for (let i = 0; i < 150; i++) {
+    const job = add("old" + i);
+    store.claim(job.jobId);
+    store.finish(job.jobId, { result: "expired" });
+  }
+  vi.setSystemTime(Date.now() + resultLifetime - 60_000);
+  const queued = add("queued"),
+    running = add("running"),
+    done = add("done");
+  store.claim(running.jobId);
+  store.claim(done.jobId);
+  store.finish(done.jobId, { result: "retained" });
+  await vi.advanceTimersByTimeAsync(60_005);
+  expect(store.stats().deleted).toBe(150);
+  expect(store.poll("owner", queued.jobId).status).toBe("queued");
+  expect(store.poll("owner", running.jobId).status).toBe("running");
+  expect(store.poll("owner", done.jobId).result).toBe("retained");
+  store.close();
+  const db = new DatabaseSync(join(dir, "jobs.sqlite"), { readOnly: true });
+  try {
+    expect(
+      db
+        .prepare("SELECT payload,reserve FROM jobs WHERE jobId=?")
+        .get(done.jobId),
+    ).toMatchObject({ payload: null, reserve: 0 });
+    expect(db.prepare("SELECT count(*) AS n FROM jobs").get()?.n).toBe(3);
+  } finally {
+    db.close();
+    store = new JobStore(dir);
   }
 });

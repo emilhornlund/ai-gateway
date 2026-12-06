@@ -77,7 +77,7 @@ export function createApp(options: AppOptions = {}): FastifyInstance {
     : undefined;
   app.addHook("preClose", async () => {
     if (jobs) await jobs.shutdown();
-    else admission.shutdown();
+    else await admission.shutdown();
   });
   app.addHook("onClose", async () => store?.close());
   const metadata = new WeakMap<

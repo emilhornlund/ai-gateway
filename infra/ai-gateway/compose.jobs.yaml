@@ -1,0 +1,8 @@
+services:
+  ai-gateway:
+    environment:
+      GATEWAY_JOBS_DIR: /var/lib/ai-gateway/jobs
+    volumes:
+      - jobs:/var/lib/ai-gateway/jobs
+volumes:
+  jobs:

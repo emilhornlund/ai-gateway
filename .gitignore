@@ -75,3 +75,7 @@ compose.override.yaml
 .codex-data/
 codex-data/
 auth.json
+
+# Private durable generation payloads and SQLite sidecars
+jobs.sqlite
+jobs.sqlite-*

@@ -58,3 +58,19 @@ Success envelopes contain requestId, provider, model, data and optional usage (i
 For text or structured generation, send the same JSON body with `Prefer: respond-async` and a UUID in `Idempotency-Key`. A 202 response includes `jobId`, `status`, and `pollUrl`; the Location header gives the same relative polling URL. Disconnecting after acceptance leaves the job queued or running. If the response is lost, resend the same operation and body with the original key. A different payload under that key returns 409. A new key requests new work.
 
 Poll `GET /api/v1/jobs/{id}` with the submitting client's bearer token. Pending states are queued and running; respect Retry-After (two seconds). A succeeded job contains the normal result envelope. A failed job contains a sanitized error code. An outcome_unknown job may have reached the upstream provider; resubmission with a new key can incur additional usage. The polling endpoint returns 404 for foreign or expired jobs. Terminal records expire after one hour, including their duplicate protection. Async storage is opt-in. Synchronous requests continue to cancel on disconnect.
+
+With GATEWAY_URL and GATEWAY_TOKEN set, generate one key and keep it through any submission retries:
+
+```sh
+key=$(node -p 'crypto.randomUUID()')
+curl --fail-with-body -sS -X POST "$GATEWAY_URL/api/v1/generate/text" \
+  -H "Authorization: Bearer $GATEWAY_TOKEN" -H 'Content-Type: application/json' \
+  -H 'Prefer: respond-async' -H "Idempotency-Key: $key" \
+  -d '{"prompt":"Give a short greeting"}'
+```
+
+With multiple configured routes include the desired provider/model selector. For structured output, use the structured endpoint and include your schema. Set POLL_URL to the relative pollUrl from the 202 response, then run:
+
+```sh
+curl --fail-with-body -sS -H "Authorization: Bearer $GATEWAY_TOKEN" "$GATEWAY_URL$POLL_URL"
+```

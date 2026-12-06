@@ -53,3 +53,7 @@ pnpm exec openspec validate --all --strict
 ```
 
 Tests use fixtures, temporary directories and loopback sockets. Generation tests do not require accounts, API keys or paid calls. The project keeps durable behavioral requirements under [OpenSpec](openspec/specs/) and follows the [repository instructions](AGENTS.md).
+
+## Background generation
+
+To enable async text and structured jobs locally, set `GATEWAY_JOBS_DIR` in your `.env` to an absolute private directory outside the checkout and restart. A client submits once, keeps the returned polling URL, and retrieves the result within one hour of completion. [Async API and retry contract](docs/api/README.md#async-generation) · [Storage, recovery and Compose setup](docs/operations/deployment.md#durable-jobs)

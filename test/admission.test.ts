@@ -142,3 +142,24 @@ it("shares two default slots and queues the third until completion", async () =>
   await Promise.all(calls);
   expect(work).toHaveBeenCalledTimes(3);
 });
+
+it("waits for provider cleanup when shutting down", async () => {
+  const q = new Admission(readLimits()),
+    release = Promise.withResolvers<void>();
+  const work = q.run(
+    "active",
+    new AbortController().signal,
+    async () => release.promise,
+  );
+  const checked = expect(work).rejects.toMatchObject({
+    code: "PROVIDER_NOT_READY",
+  });
+  const finished = vi.fn();
+  const stopped = q.shutdown().then(finished);
+  await Promise.resolve();
+  expect(finished).not.toHaveBeenCalled();
+  release.resolve();
+  await checked;
+  await stopped;
+  expect(finished).toHaveBeenCalledOnce();
+});
