@@ -13,9 +13,9 @@ export const requests = {
   }),
   image: z.strictObject({
     prompt,
-    size: z.string().optional(),
-    quality: z.string().optional(),
-    format: z.string().optional(),
+    size: z.enum(["1024x1024", "1536x1024", "1024x1536"]).optional(),
+    quality: z.enum(["low", "medium", "high"]).optional(),
+    format: z.enum(["png", "jpeg", "webp"]).optional(),
   }),
 };
 export const results = {

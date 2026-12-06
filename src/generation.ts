@@ -36,6 +36,10 @@ export async function generate(
     checkBytes(JSON.stringify(request.schema), limits.schemaBytes);
     validate = outputValidator(request.schema);
     execute = (ctx) => handler(request, route.model, ctx);
+  } else if (op === "image" && provider.image) {
+    const request = requests.image.parse(body),
+      handler = provider.image;
+    execute = (ctx) => handler(request, route.model, ctx);
   } else throw new GatewayError("CAPABILITY_UNAVAILABLE");
   return admission.run(id, signal, async (ctx) => {
     let raw: unknown;

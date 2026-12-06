@@ -1,3 +1,4 @@
+import { verifyImage, imageModels } from "./image.js";
 import OpenAI from "openai";
 import type { ResponseCreateParamsNonStreaming } from "openai/resources/responses/responses";
 import { GatewayError } from "../contracts.js";
@@ -107,6 +108,48 @@ export function apiProvider(
   }
   return {
     ready: async () => Boolean(client),
+    image: async (input, model, ctx) => {
+      if (!client) throw new GatewayError("PROVIDER_NOT_READY");
+      if (!imageModels.has(model)) throw new GatewayError("INVALID_REQUEST");
+      const size = input.size ?? "1024x1024",
+        format = input.format ?? "png";
+      try {
+        const r = await client.images.generate(
+          {
+            model,
+            prompt: input.prompt,
+            n: 1,
+            size,
+            quality: input.quality ?? "medium",
+            output_format: format,
+          },
+          {
+            signal: ctx.signal,
+            timeout: Math.max(1, ctx.deadline - Date.now()),
+          },
+        );
+        if (r.data?.length !== 1) throw new GatewayError("INVALID_OUTPUT");
+        const data = await verifyImage(
+          r.data[0]?.b64_json,
+          format,
+          size,
+          limits.outputBytes,
+        );
+        return {
+          data,
+          ...(r.usage
+            ? {
+                usage: {
+                  inputTokens: r.usage.input_tokens,
+                  outputTokens: r.usage.output_tokens,
+                },
+              }
+            : {}),
+        };
+      } catch (error) {
+        throw apiError(error);
+      }
+    },
     text: async (input, model, ctx) => {
       const { text, ...rest } = await call(
         {

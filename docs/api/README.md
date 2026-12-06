@@ -15,3 +15,15 @@ Structured requests add a schema. The root must be a closed object. Declare prop
 ```
 
 Successful structured responses contain the independently validated JSON under data.value. Invalid, refused or incomplete results return INVALID_OUTPUT. A disabled operation returns CAPABILITY_UNAVAILABLE.
+
+## Images
+
+Configure an explicitly billed OpenAI image route with gpt-image-1 or gpt-image-1.5. Select png (default), jpeg or webp, quality low, medium (default) or high, and size 1024x1024 (default), 1536x1024 or 1024x1536. The Codex adapter has no image route. Each call generates one image. The gateway verifies the MIME type, dimensions and complete raster before returning base64. Image usage counts are provider-reported input and output tokens when available.
+
+```sh
+curl --fail-with-body --silent -H "Authorization: Bearer $GATEWAY_TOKEN" \
+  -H 'Content-Type: application/json' --data '{"prompt":"A blue circle","format":"png"}' \
+  "$GATEWAY_URL/api/v1/generate/image" | jq -er .data.base64 | base64 --decode > circle.png
+```
+
+The size budget covers the encoded JSON response. Base64 requires four bytes per three image bytes, plus envelope overhead. Raster verification may allocate about 6 MiB per active request in addition to compressed data, SDK JSON, encoded text and native decoder overhead. No URLs are fetched or files stored by the image adapter.

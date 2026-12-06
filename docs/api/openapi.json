@@ -1841,13 +1841,28 @@
                     "minLength": 1
                   },
                   "size": {
-                    "type": "string"
+                    "type": "string",
+                    "enum": [
+                      "1024x1024",
+                      "1536x1024",
+                      "1024x1536"
+                    ]
                   },
                   "quality": {
-                    "type": "string"
+                    "type": "string",
+                    "enum": [
+                      "low",
+                      "medium",
+                      "high"
+                    ]
                   },
                   "format": {
-                    "type": "string"
+                    "type": "string",
+                    "enum": [
+                      "png",
+                      "jpeg",
+                      "webp"
+                    ]
                   }
                 },
                 "required": [
