@@ -1,0 +1,77 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+storybook-static/
+build/
+out/
+*.tsbuildinfo
+*.tgz
+
+# Tool caches
+.cache/
+.vite/
+.turbo/
+.eslintcache
+.prettiercache
+*.local
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+/secrets/
+*.pem
+*.key
+
+# Test output
+coverage/
+.nyc_output/
+playwright-report/
+playwright/.cache/
+playwright/.auth/
+test-results/
+blob-report/
+/artifacts/visual/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.swp
+*.swo
+*~
+
+# IDE and editor files
+.idea/
+.vscode/
+.history/
+*.iml
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Docker local overrides
+docker-compose.override.yml
+docker-compose.override.yaml
+compose.override.yml
+compose.override.yaml
+
+# AI provider credentials and runtime data
+.codex/
+.codex-data/
+codex-data/
+auth.json
