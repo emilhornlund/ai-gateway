@@ -8,7 +8,7 @@ Its primary objective is to use the official Codex SDK with ChatGPT account auth
 
 The project is intended exclusively for personal experimentation on the operator's own infrastructure.
 
-**Status: Planning / not yet implemented.** The files in this repository describe the intended first release. No generation endpoint, provider integration, container image or live authentication flow is available until implemented and verified.
+**Status:** The local HTTP skeleton supports process liveness. Generation and provider support are planned.
 
 ## Planned capabilities
 
@@ -63,9 +63,7 @@ Generation and capability requests will require an internal service token. The f
 
 ## Development
 
-This repository is initially a documentation-only scaffold. Follow the [implementation plan](docs/planning/ai-gateway-implementation-plan.md) and [agent instructions](AGENTS.md) to initialize the project and implement it change by change using OpenSpec.
-
-The bootstrap change will establish supported runtime versions and the following scripts:
+Use Node.js 24.18.0 and pnpm 12.23.0 with the committed lockfile.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -76,7 +74,7 @@ pnpm test
 pnpm build
 ```
 
-These commands are planned and will not run until the project has been bootstrapped. Default tests must not require live AI credentials or incur API charges.
+Run `pnpm start` after building, then `curl http://127.0.0.1:8080/api/v1/health`. The process returns `{"status":"ok"}` without provider credentials. Use `pnpm exec openspec` for the pinned project CLI.
 
 ## Deployment target
 

@@ -9,6 +9,8 @@ metadata:
   version: "1.0"
 ---
 
+**Repository workflow:** When the operator explicitly authorizes an end-to-end plan under AGENTS.md, that authorization satisfies routine phase-transition, artifact-update and synchronization prompts below. Continue with the next named skill after all applicable checks pass. Preserve scope, validation, verification and incomplete-change safeguards.
+
 Propose a new change - create the change and generate all artifacts in one step.
 
 **Planning boundary**: This workflow creates planning artifacts only. The user request that selected or triggered this workflow authorizes planning only, even if it asks to build or fix something. Do not edit project code. After the planning artifacts are complete, stop. Do not start implementation in the same response, even if the initial request asks for it. Wait for a new user request after the artifacts are presented; then start the apply workflow.

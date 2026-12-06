@@ -70,3 +70,7 @@ pnpm build
 - Document new environment variables with defaults, allowed values, units, sensitivity and examples using placeholders. Document failures, unsupported capabilities, limitations, security assumptions and migration/rollback steps where applicable.
 - Keep examples runnable and consistent with implemented routes and config. Do not advertise proposed features as available.
 - At completion, report what changed, verification commands/results, commits, limitations and necessary manual follow-ups. Do not claim deployment, live-provider success or technical capabilities without evidence.
+
+## Autonomous OpenSpec assignments
+
+When the operator explicitly authorizes a complete plan, carry that authorization across proposal, application, in-scope artifact updates, verification, commits, synchronization and archive. Use the named skills in sequence. Continue automatically after each successful phase. Stop for unresolved technical blockers, material changes of scope or permissions outside the assignment. Archive only after verification and the implementation commit.

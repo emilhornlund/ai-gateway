@@ -1,0 +1,12 @@
+**
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!tsconfig*.json
+!src/
+!src/**
+**/.env*
+**/*.pem
+**/*.key
+**/auth.json
+**/.codex
