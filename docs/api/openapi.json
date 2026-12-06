@@ -200,6 +200,10 @@
                             "CAPABILITY_UNAVAILABLE",
                             "RATE_LIMITED",
                             "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
                             "PROVIDER_ERROR",
                             "INVALID_OUTPUT",
                             "PROVIDER_NOT_READY",
@@ -250,6 +254,10 @@
                             "CAPABILITY_UNAVAILABLE",
                             "RATE_LIMITED",
                             "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
                             "PROVIDER_ERROR",
                             "INVALID_OUTPUT",
                             "PROVIDER_NOT_READY",
@@ -300,6 +308,118 @@
                             "CAPABILITY_UNAVAILABLE",
                             "RATE_LIMITED",
                             "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
+                            "PROVIDER_ERROR",
+                            "INVALID_OUTPUT",
+                            "PROVIDER_NOT_READY",
+                            "DEADLINE_EXCEEDED",
+                            "INTERNAL_ERROR"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message",
+                        "requestId"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "INVALID_REQUEST",
+                            "UNAUTHENTICATED",
+                            "FORBIDDEN",
+                            "PAYLOAD_TOO_LARGE",
+                            "CAPABILITY_UNAVAILABLE",
+                            "RATE_LIMITED",
+                            "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
+                            "PROVIDER_ERROR",
+                            "INVALID_OUTPUT",
+                            "PROVIDER_NOT_READY",
+                            "DEADLINE_EXCEEDED",
+                            "INTERNAL_ERROR"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message",
+                        "requestId"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "INVALID_REQUEST",
+                            "UNAUTHENTICATED",
+                            "FORBIDDEN",
+                            "PAYLOAD_TOO_LARGE",
+                            "CAPABILITY_UNAVAILABLE",
+                            "RATE_LIMITED",
+                            "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
                             "PROVIDER_ERROR",
                             "INVALID_OUTPUT",
                             "PROVIDER_NOT_READY",
@@ -350,6 +470,10 @@
                             "CAPABILITY_UNAVAILABLE",
                             "RATE_LIMITED",
                             "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
                             "PROVIDER_ERROR",
                             "INVALID_OUTPUT",
                             "PROVIDER_NOT_READY",
@@ -400,6 +524,10 @@
                             "CAPABILITY_UNAVAILABLE",
                             "RATE_LIMITED",
                             "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
                             "PROVIDER_ERROR",
                             "INVALID_OUTPUT",
                             "PROVIDER_NOT_READY",
@@ -450,6 +578,10 @@
                             "CAPABILITY_UNAVAILABLE",
                             "RATE_LIMITED",
                             "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
                             "PROVIDER_ERROR",
                             "INVALID_OUTPUT",
                             "PROVIDER_NOT_READY",
@@ -500,6 +632,10 @@
                             "CAPABILITY_UNAVAILABLE",
                             "RATE_LIMITED",
                             "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
                             "PROVIDER_ERROR",
                             "INVALID_OUTPUT",
                             "PROVIDER_NOT_READY",
@@ -550,6 +686,10 @@
                             "CAPABILITY_UNAVAILABLE",
                             "RATE_LIMITED",
                             "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
                             "PROVIDER_ERROR",
                             "INVALID_OUTPUT",
                             "PROVIDER_NOT_READY",
@@ -600,6 +740,10 @@
                             "CAPABILITY_UNAVAILABLE",
                             "RATE_LIMITED",
                             "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
                             "PROVIDER_ERROR",
                             "INVALID_OUTPUT",
                             "PROVIDER_NOT_READY",
@@ -650,6 +794,10 @@
                             "CAPABILITY_UNAVAILABLE",
                             "RATE_LIMITED",
                             "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
                             "PROVIDER_ERROR",
                             "INVALID_OUTPUT",
                             "PROVIDER_NOT_READY",
@@ -819,6 +967,10 @@
                             "CAPABILITY_UNAVAILABLE",
                             "RATE_LIMITED",
                             "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
                             "PROVIDER_ERROR",
                             "INVALID_OUTPUT",
                             "PROVIDER_NOT_READY",
@@ -869,6 +1021,10 @@
                             "CAPABILITY_UNAVAILABLE",
                             "RATE_LIMITED",
                             "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
                             "PROVIDER_ERROR",
                             "INVALID_OUTPUT",
                             "PROVIDER_NOT_READY",
@@ -919,6 +1075,118 @@
                             "CAPABILITY_UNAVAILABLE",
                             "RATE_LIMITED",
                             "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
+                            "PROVIDER_ERROR",
+                            "INVALID_OUTPUT",
+                            "PROVIDER_NOT_READY",
+                            "DEADLINE_EXCEEDED",
+                            "INTERNAL_ERROR"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message",
+                        "requestId"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "INVALID_REQUEST",
+                            "UNAUTHENTICATED",
+                            "FORBIDDEN",
+                            "PAYLOAD_TOO_LARGE",
+                            "CAPABILITY_UNAVAILABLE",
+                            "RATE_LIMITED",
+                            "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
+                            "PROVIDER_ERROR",
+                            "INVALID_OUTPUT",
+                            "PROVIDER_NOT_READY",
+                            "DEADLINE_EXCEEDED",
+                            "INTERNAL_ERROR"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message",
+                        "requestId"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "INVALID_REQUEST",
+                            "UNAUTHENTICATED",
+                            "FORBIDDEN",
+                            "PAYLOAD_TOO_LARGE",
+                            "CAPABILITY_UNAVAILABLE",
+                            "RATE_LIMITED",
+                            "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
                             "PROVIDER_ERROR",
                             "INVALID_OUTPUT",
                             "PROVIDER_NOT_READY",
@@ -969,6 +1237,10 @@
                             "CAPABILITY_UNAVAILABLE",
                             "RATE_LIMITED",
                             "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
                             "PROVIDER_ERROR",
                             "INVALID_OUTPUT",
                             "PROVIDER_NOT_READY",
@@ -1019,6 +1291,10 @@
                             "CAPABILITY_UNAVAILABLE",
                             "RATE_LIMITED",
                             "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
                             "PROVIDER_ERROR",
                             "INVALID_OUTPUT",
                             "PROVIDER_NOT_READY",
@@ -1069,6 +1345,10 @@
                             "CAPABILITY_UNAVAILABLE",
                             "RATE_LIMITED",
                             "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
                             "PROVIDER_ERROR",
                             "INVALID_OUTPUT",
                             "PROVIDER_NOT_READY",
@@ -1119,6 +1399,10 @@
                             "CAPABILITY_UNAVAILABLE",
                             "RATE_LIMITED",
                             "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
                             "PROVIDER_ERROR",
                             "INVALID_OUTPUT",
                             "PROVIDER_NOT_READY",
@@ -1169,6 +1453,10 @@
                             "CAPABILITY_UNAVAILABLE",
                             "RATE_LIMITED",
                             "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
                             "PROVIDER_ERROR",
                             "INVALID_OUTPUT",
                             "PROVIDER_NOT_READY",
@@ -1219,6 +1507,10 @@
                             "CAPABILITY_UNAVAILABLE",
                             "RATE_LIMITED",
                             "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
                             "PROVIDER_ERROR",
                             "INVALID_OUTPUT",
                             "PROVIDER_NOT_READY",
@@ -1269,6 +1561,10 @@
                             "CAPABILITY_UNAVAILABLE",
                             "RATE_LIMITED",
                             "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
                             "PROVIDER_ERROR",
                             "INVALID_OUTPUT",
                             "PROVIDER_NOT_READY",
@@ -1456,6 +1752,10 @@
                             "CAPABILITY_UNAVAILABLE",
                             "RATE_LIMITED",
                             "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
                             "PROVIDER_ERROR",
                             "INVALID_OUTPUT",
                             "PROVIDER_NOT_READY",
@@ -1506,6 +1806,10 @@
                             "CAPABILITY_UNAVAILABLE",
                             "RATE_LIMITED",
                             "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
                             "PROVIDER_ERROR",
                             "INVALID_OUTPUT",
                             "PROVIDER_NOT_READY",
@@ -1556,6 +1860,118 @@
                             "CAPABILITY_UNAVAILABLE",
                             "RATE_LIMITED",
                             "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
+                            "PROVIDER_ERROR",
+                            "INVALID_OUTPUT",
+                            "PROVIDER_NOT_READY",
+                            "DEADLINE_EXCEEDED",
+                            "INTERNAL_ERROR"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message",
+                        "requestId"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "INVALID_REQUEST",
+                            "UNAUTHENTICATED",
+                            "FORBIDDEN",
+                            "PAYLOAD_TOO_LARGE",
+                            "CAPABILITY_UNAVAILABLE",
+                            "RATE_LIMITED",
+                            "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
+                            "PROVIDER_ERROR",
+                            "INVALID_OUTPUT",
+                            "PROVIDER_NOT_READY",
+                            "DEADLINE_EXCEEDED",
+                            "INTERNAL_ERROR"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message",
+                        "requestId"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "INVALID_REQUEST",
+                            "UNAUTHENTICATED",
+                            "FORBIDDEN",
+                            "PAYLOAD_TOO_LARGE",
+                            "CAPABILITY_UNAVAILABLE",
+                            "RATE_LIMITED",
+                            "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
                             "PROVIDER_ERROR",
                             "INVALID_OUTPUT",
                             "PROVIDER_NOT_READY",
@@ -1606,6 +2022,10 @@
                             "CAPABILITY_UNAVAILABLE",
                             "RATE_LIMITED",
                             "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
                             "PROVIDER_ERROR",
                             "INVALID_OUTPUT",
                             "PROVIDER_NOT_READY",
@@ -1656,6 +2076,10 @@
                             "CAPABILITY_UNAVAILABLE",
                             "RATE_LIMITED",
                             "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
                             "PROVIDER_ERROR",
                             "INVALID_OUTPUT",
                             "PROVIDER_NOT_READY",
@@ -1706,6 +2130,10 @@
                             "CAPABILITY_UNAVAILABLE",
                             "RATE_LIMITED",
                             "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
                             "PROVIDER_ERROR",
                             "INVALID_OUTPUT",
                             "PROVIDER_NOT_READY",
@@ -1756,6 +2184,10 @@
                             "CAPABILITY_UNAVAILABLE",
                             "RATE_LIMITED",
                             "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
                             "PROVIDER_ERROR",
                             "INVALID_OUTPUT",
                             "PROVIDER_NOT_READY",
@@ -1806,6 +2238,10 @@
                             "CAPABILITY_UNAVAILABLE",
                             "RATE_LIMITED",
                             "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
                             "PROVIDER_ERROR",
                             "INVALID_OUTPUT",
                             "PROVIDER_NOT_READY",
@@ -1856,6 +2292,10 @@
                             "CAPABILITY_UNAVAILABLE",
                             "RATE_LIMITED",
                             "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
                             "PROVIDER_ERROR",
                             "INVALID_OUTPUT",
                             "PROVIDER_NOT_READY",
@@ -1906,6 +2346,10 @@
                             "CAPABILITY_UNAVAILABLE",
                             "RATE_LIMITED",
                             "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
                             "PROVIDER_ERROR",
                             "INVALID_OUTPUT",
                             "PROVIDER_NOT_READY",
@@ -2080,6 +2524,10 @@
                             "CAPABILITY_UNAVAILABLE",
                             "RATE_LIMITED",
                             "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
                             "PROVIDER_ERROR",
                             "INVALID_OUTPUT",
                             "PROVIDER_NOT_READY",
@@ -2130,6 +2578,10 @@
                             "CAPABILITY_UNAVAILABLE",
                             "RATE_LIMITED",
                             "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
                             "PROVIDER_ERROR",
                             "INVALID_OUTPUT",
                             "PROVIDER_NOT_READY",
@@ -2180,6 +2632,118 @@
                             "CAPABILITY_UNAVAILABLE",
                             "RATE_LIMITED",
                             "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
+                            "PROVIDER_ERROR",
+                            "INVALID_OUTPUT",
+                            "PROVIDER_NOT_READY",
+                            "DEADLINE_EXCEEDED",
+                            "INTERNAL_ERROR"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message",
+                        "requestId"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "INVALID_REQUEST",
+                            "UNAUTHENTICATED",
+                            "FORBIDDEN",
+                            "PAYLOAD_TOO_LARGE",
+                            "CAPABILITY_UNAVAILABLE",
+                            "RATE_LIMITED",
+                            "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
+                            "PROVIDER_ERROR",
+                            "INVALID_OUTPUT",
+                            "PROVIDER_NOT_READY",
+                            "DEADLINE_EXCEEDED",
+                            "INTERNAL_ERROR"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message",
+                        "requestId"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "INVALID_REQUEST",
+                            "UNAUTHENTICATED",
+                            "FORBIDDEN",
+                            "PAYLOAD_TOO_LARGE",
+                            "CAPABILITY_UNAVAILABLE",
+                            "RATE_LIMITED",
+                            "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
                             "PROVIDER_ERROR",
                             "INVALID_OUTPUT",
                             "PROVIDER_NOT_READY",
@@ -2230,6 +2794,10 @@
                             "CAPABILITY_UNAVAILABLE",
                             "RATE_LIMITED",
                             "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
                             "PROVIDER_ERROR",
                             "INVALID_OUTPUT",
                             "PROVIDER_NOT_READY",
@@ -2280,6 +2848,10 @@
                             "CAPABILITY_UNAVAILABLE",
                             "RATE_LIMITED",
                             "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
                             "PROVIDER_ERROR",
                             "INVALID_OUTPUT",
                             "PROVIDER_NOT_READY",
@@ -2330,6 +2902,10 @@
                             "CAPABILITY_UNAVAILABLE",
                             "RATE_LIMITED",
                             "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
                             "PROVIDER_ERROR",
                             "INVALID_OUTPUT",
                             "PROVIDER_NOT_READY",
@@ -2380,6 +2956,10 @@
                             "CAPABILITY_UNAVAILABLE",
                             "RATE_LIMITED",
                             "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
                             "PROVIDER_ERROR",
                             "INVALID_OUTPUT",
                             "PROVIDER_NOT_READY",
@@ -2430,6 +3010,10 @@
                             "CAPABILITY_UNAVAILABLE",
                             "RATE_LIMITED",
                             "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
                             "PROVIDER_ERROR",
                             "INVALID_OUTPUT",
                             "PROVIDER_NOT_READY",
@@ -2480,6 +3064,10 @@
                             "CAPABILITY_UNAVAILABLE",
                             "RATE_LIMITED",
                             "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
                             "PROVIDER_ERROR",
                             "INVALID_OUTPUT",
                             "PROVIDER_NOT_READY",
@@ -2530,6 +3118,10 @@
                             "CAPABILITY_UNAVAILABLE",
                             "RATE_LIMITED",
                             "QUEUE_FULL",
+                            "IDEMPOTENCY_CONFLICT",
+                            "JOB_STORAGE_FULL",
+                            "JOB_NOT_FOUND",
+                            "QUEUE_EXPIRED",
                             "PROVIDER_ERROR",
                             "INVALID_OUTPUT",
                             "PROVIDER_NOT_READY",
