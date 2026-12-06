@@ -42,3 +42,12 @@ The production image SHALL contain a public CA bundle readable by its non-root r
 
 - **WHEN** the production container runs without external networking or credentials
 - **THEN** the runtime user can read the complete bundled public roots from the standard system path.
+
+### Requirement: Supported GitHub Actions runtime
+
+The Check and Release workflows and their shared verification action SHALL pin external JavaScript actions to full commit SHAs declaring the Node.js 24 runtime.
+
+#### Scenario: Action dependency refresh
+
+- **WHEN** an external action is updated
+- **THEN** its selected revision declares node24 and supports the inputs used by the workflow.
