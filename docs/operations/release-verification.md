@@ -32,7 +32,7 @@ The same smoke script accepts the Docker engine by default. Local execution used
 2. Complete device login with the service UID and protected volume. Enable a Codex text and structured route and test each with a non-sensitive prompt. Restart and confirm persistent login. [Codex runbook](../architecture/codex-integration.md)
 3. If paid generation is wanted, configure billing, a separate API key, an approved model and explicit routes. Run a small text or image call within the operator's budget and check account usage. [Configuration](configuration.md)
 
-Live authentication, refresh across a real upgrade, model access, upstream quota, paid inference, registry publication and production deployment remain unverified. Codex exposes token usage after completion; the SDK provides no hard upstream per-turn output-token setting. Its built-in provider also owns transport retry behavior. The gateway rejects over-budget results and never resubmits a generation call. Local readiness cannot establish account quota or paid API access.
+The initial credential-free checks did not exercise a live account. See the subsequent account smoke below for device login and model access. Token refresh across an upgrade, upstream quota limits, paid API inference, registry publication and production deployment remain unverified. Codex exposes token usage after completion; the SDK provides no hard upstream per-turn output-token setting. Its built-in provider also owns transport retry behavior. The gateway rejects over-budget results and never resubmits a generation call. Local readiness cannot establish account quota or paid API access.
 
 ## Deadline and isolation audit
 
@@ -46,4 +46,20 @@ Paid generation still requires an explicit openai route, billing opt-in and a ke
 
 The original ten archived changes were compared with their implementation commits and canonical requirement names. The follow-up configuration review found that JSON.parse silently discarded earlier duplicate fields, allowing ambiguous route definitions. The settings reader now rejects duplicate names within an object, including escaped equivalents, without echoing values. Structured schema byte checks also precede validator construction.
 
-The final fresh source snapshot passed frozen installation, lint, formatting, strict type checking, 25 tests in 11 files, production build, byte-identical OpenAPI regeneration, independent OpenAPI validation and strict OpenSpec validation. Its Docker-format image passed the rootless Podman smoke for authenticated generation, restricted Codex tool inventory and cancellation of an active native process group. Tool inventory evidence applies to the pinned runtime and fixture model. Live authentication, hosted model behavior, remote billing and deployment remain operator checks.
+The final fresh source snapshot passed frozen installation, lint, formatting, strict type checking, 25 tests in 11 files, production build, byte-identical OpenAPI regeneration, independent OpenAPI validation and strict OpenSpec validation. Its Docker-format image passed the rootless Podman smoke for authenticated generation, restricted Codex tool inventory and cancellation of an active native process group. Tool inventory evidence applies to the pinned runtime and fixture model. Live authentication and generation were subsequently exercised in the operator smoke below. Remote billing and deployment were outside the audit.
+
+## Live Codex account smoke
+
+On 2026-12-06, the operator completed device login in a local rootless Podman container. The initial slim image lacked the system CA bundle required by the native CLI. The successful smoke used a local image containing the pinned Node runtime’s public roots at `/etc/ssl/certs/ca-certificates.crt`. The production Dockerfile now installs the same bundle.
+
+Both gateway routes selected Codex with `gpt-6.2-sol` from the official runtime catalog. The originally configured fixture model, `gpt-5.3-codex`, was rejected for this live request.
+
+| Check | Before restart | After restart |
+| --- | --- | --- |
+| Official CLI ChatGPT login status and gateway readiness | Passed | Passed without another device login |
+| Text generation through the gateway | Expected text verified | Expected text verified |
+| Structured generation through the gateway | Closed-object schema and expected boolean value verified | Same schema and value verified |
+
+The container was restarted with the same protected credential volume. All four successful generation responses identified the Codex provider and `gpt-6.2-sol`. The smoke used the operator’s ChatGPT account; the paid API provider was disabled. This establishes login persistence across the tested restart. Credential renewal and production deployment remain separate checks.
+
+The rebuilt production image passed the offline container smoke, including the CA bundle check as the non-root service user. A separate credential-free HTTPS HEAD probe using that bundle verified the device-login endpoint’s TLS certificate and received HTTP 405 (method not allowed). The rebuild check made no generation calls.

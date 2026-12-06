@@ -6,9 +6,12 @@ id=$("$engine" run -d --init --network none --read-only --cap-drop ALL --securit
 trap '"$engine" rm -f "$id" >/dev/null' EXIT
 "$engine" exec "$id" node --input-type=module -e '
 import assert from "node:assert/strict";
-import {existsSync} from "node:fs";
+import {existsSync, readFileSync} from "node:fs";
+import {rootCertificates} from "node:tls";
 import {setTimeout} from "node:timers/promises";
 assert.notEqual(process.getuid(),0);
+assert.ok(rootCertificates.length > 0);
+assert.ok(readFileSync("/etc/ssl/certs/ca-certificates.crt","utf8") === rootCertificates.join("\n") + "\n", "System CA bundle differs from pinned public roots");
 for(const file of ["/app/.git","/app/.env","/app/.pnpm-store","/app/node_modules/vitest","/app/node_modules/typescript"]) assert.equal(existsSync(file),false);
 for(let attempt=0;attempt<30;attempt++){
  try{if((await fetch("http://127.0.0.1:8080/api/v1/health")).ok)break;}catch{}

@@ -13,6 +13,9 @@ FROM build AS production-deps
 RUN pnpm prune --prod
 
 FROM base AS runtime
+# The native Codex CLI uses the system trust store for device login and inference.
+RUN mkdir -p /etc/ssl/certs && \
+    node -e "require('node:fs').writeFileSync('/etc/ssl/certs/ca-certificates.crt', require('node:tls').rootCertificates.join('\n') + '\n', {mode: 0o644})"
 ENV NODE_ENV=production GATEWAY_BIND=0.0.0.0
 COPY --from=production-deps /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
