@@ -1,10 +1,6 @@
+import { generate } from "./generation.js";
 import { Admission } from "./admission.js";
-import {
-  authenticator,
-  readLimits,
-  checkBytes,
-  type Limits,
-} from "./security.js";
+import { authenticator, readLimits, type Limits } from "./security.js";
 import { randomUUID } from "node:crypto";
 import Fastify, { type FastifyInstance, type FastifyRequest } from "fastify";
 import swagger from "@fastify/swagger";
@@ -183,19 +179,20 @@ export function createApp(options: AppOptions = {}): FastifyInstance {
         },
         async (req, reply) => {
           metadata.set(req, { ...metadata.get(req), capability: op });
-          const input = requests[op].parse(req.body);
-          checkBytes(input.prompt, limits.promptBytes);
-          if ("schema" in input)
-            checkBytes(JSON.stringify(input.schema), limits.schemaBytes);
-          registry.resolve(op);
           const connection = new AbortController();
           const abort = () =>
             connection.abort(new GatewayError("DEADLINE_EXCEEDED"));
           reply.raw.once("close", abort);
           try {
-            return await admission.run(req.id, connection.signal, async () => {
-              throw new GatewayError("CAPABILITY_UNAVAILABLE");
-            });
+            return await generate(
+              op,
+              req.body,
+              registry,
+              limits,
+              admission,
+              req.id,
+              connection.signal,
+            );
           } finally {
             reply.raw.off("close", abort);
           }

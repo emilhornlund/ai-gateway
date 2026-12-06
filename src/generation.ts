@@ -1,0 +1,73 @@
+import { z } from "zod";
+import {
+  GatewayError,
+  requests,
+  results,
+  usage,
+  type Operation,
+} from "./contracts.js";
+import { outputValidator } from "./schema.js";
+import type { Registry, ExecutionContext } from "./registry.js";
+import { checkBytes, type Limits } from "./security.js";
+import type { Admission } from "./admission.js";
+
+/** Executes a validated request once and returns only checked provider data. */
+export async function generate(
+  op: Operation,
+  body: unknown,
+  registry: Registry,
+  limits: Limits,
+  admission: Admission,
+  id: string,
+  signal: AbortSignal,
+) {
+  const input = requests[op].parse(body);
+  checkBytes(input.prompt, limits.promptBytes);
+  const { route, provider } = registry.resolve(op);
+  let execute: (context: ExecutionContext) => Promise<unknown>;
+  let validate: z.ZodType | undefined;
+  if (op === "text" && provider.text) {
+    const request = requests.text.parse(body),
+      handler = provider.text;
+    execute = (ctx) => handler(request, route.model, ctx);
+  } else if (op === "structured" && provider.structured) {
+    const request = requests.structured.parse(body),
+      handler = provider.structured;
+    checkBytes(JSON.stringify(request.schema), limits.schemaBytes);
+    validate = outputValidator(request.schema);
+    execute = (ctx) => handler(request, route.model, ctx);
+  } else throw new GatewayError("CAPABILITY_UNAVAILABLE");
+  return admission.run(id, signal, async (ctx) => {
+    let raw: unknown;
+    try {
+      if (!(await provider.ready()))
+        throw new GatewayError("PROVIDER_NOT_READY");
+      ctx.signal.throwIfAborted();
+      raw = await execute(ctx);
+    } catch (error) {
+      if (error instanceof GatewayError) throw error;
+      throw new GatewayError("PROVIDER_ERROR");
+    }
+    const parsed = z
+      .strictObject({ data: results[op], usage: usage.optional() })
+      .safeParse(raw);
+    if (!parsed.success) throw new GatewayError("INVALID_OUTPUT");
+    const { data } = parsed.data;
+    if (
+      Buffer.byteLength(JSON.stringify(data)) > limits.outputBytes ||
+      ("text" in data && !data.text.trim())
+    )
+      throw new GatewayError("INVALID_OUTPUT");
+    if (
+      validate &&
+      (!("value" in data) || !validate.safeParse(data.value).success)
+    )
+      throw new GatewayError("INVALID_OUTPUT");
+    return {
+      requestId: id,
+      provider: route.provider,
+      model: route.model,
+      ...parsed.data,
+    };
+  });
+}
