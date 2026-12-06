@@ -1,3 +1,4 @@
+import { checkExecution } from "../admission.js";
 import { execFile, fork } from "node:child_process";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -30,7 +31,7 @@ export async function isolatedTurn(
 ) {
   const dir = await mkdtemp(join(tmpdir(), "ai-gateway-turn-"));
   try {
-    ctx.signal.throwIfAborted();
+    checkExecution(ctx);
     const child = fork(worker, [], {
       cwd: dir,
       env: { CODEX_HOME: home, HOME: dir, TMPDIR: dir, PATH: process.env.PATH },
@@ -64,7 +65,7 @@ export async function isolatedTurn(
         if (err) terminate();
       });
     });
-    ctx.signal.throwIfAborted();
+    checkExecution(ctx);
     if (code !== 0) throw new GatewayError("PROVIDER_ERROR");
     const envelope = response.safeParse(message);
     if (!envelope.success) throw new GatewayError("PROVIDER_ERROR");

@@ -19,5 +19,8 @@ for(const [path,status] of [["health",200],["ready",200],["capabilities",401]])a
 script_dir=$(dirname "$0")
 "$engine" exec -i -w /app/scripts "$id" node --input-type=module < "$script_dir/check-container-generation.mjs"
 "$engine" exec -i -w /app/scripts "$id" node --input-type=module < "$script_dir/check-codex-tools.mjs"
+# Transfer the test worker through stdin; no repository or host mount is needed.
+"$engine" exec -i "$id" sh -c 'umask 077; cat > /tmp/gateway-cancel-worker.mjs' < "$script_dir/../test/fixtures/container-codex-worker.mjs"
+"$engine" exec -i -w /app/scripts "$id" node --input-type=module < "$script_dir/check-codex-cancellation.mjs"
 "$engine" stop -t 10 "$id" >/dev/null
 test "$("$engine" inspect --format '{{.State.ExitCode}}' "$id")" = 0

@@ -10,7 +10,7 @@ import {
 import { outputValidator } from "./schema.js";
 import type { Registry, ExecutionContext } from "./registry.js";
 import { checkBytes, type Limits } from "./security.js";
-import type { Admission } from "./admission.js";
+import { checkExecution, type Admission } from "./admission.js";
 
 /** Executes a validated request once and returns only checked provider data. */
 export async function generate(
@@ -57,7 +57,7 @@ export async function generate(
       try {
         if (!(await provider.ready()))
           throw new GatewayError("PROVIDER_NOT_READY");
-        ctx.signal.throwIfAborted();
+        checkExecution(ctx);
         raw = await execute(ctx);
       } catch (error) {
         if (error instanceof GatewayError) throw error;

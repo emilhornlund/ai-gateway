@@ -1,6 +1,12 @@
 import { GatewayError } from "./contracts.js";
 import type { Limits } from "./security.js";
 import type { ExecutionContext } from "./registry.js";
+/** Check at asynchronous boundaries where an expired timer may still be pending. */
+export function checkExecution(context: ExecutionContext): void {
+  context.signal.throwIfAborted();
+  if (Date.now() >= context.deadline)
+    throw new GatewayError("DEADLINE_EXCEEDED");
+}
 type Waiter = { start: () => void; cancel: () => void };
 /** Owns FIFO admission and retains each execution slot through adapter cleanup. */
 export class Admission {
@@ -23,6 +29,7 @@ export class Admission {
       if (this.waiting.size >= this.limits.waiting)
         throw new GatewayError("QUEUE_FULL");
       await new Promise<void>((resolve, reject) => {
+        const expiresAt = Date.now() + this.limits.queueMs;
         const cleanup = () => {
           clearTimeout(timer);
           client.removeEventListener("abort", cancel);
@@ -38,6 +45,10 @@ export class Admission {
         };
         const waiter = {
           start: () => {
+            if (Date.now() >= expiresAt) {
+              cancel();
+              return;
+            }
             cleanup();
             this.active.add(controller);
             resolve();
@@ -53,25 +64,25 @@ export class Admission {
     const abort = () => controller.abort(new GatewayError("DEADLINE_EXCEEDED"));
     const timer = setTimeout(abort, this.limits.executionMs);
     client.addEventListener("abort", abort, { once: true });
+    const context = { requestId, signal: controller.signal, deadline };
     try {
       onAdmit?.(queued);
       if (client.aborted) abort();
-      controller.signal.throwIfAborted();
-      const result = await work({
-        requestId,
-        signal: controller.signal,
-        deadline,
-      });
-      controller.signal.throwIfAborted();
+      checkExecution(context);
+      const result = await work(context);
+      checkExecution(context);
       return result;
     } catch (error) {
-      controller.signal.throwIfAborted();
+      checkExecution(context);
       throw error;
     } finally {
       clearTimeout(timer);
       client.removeEventListener("abort", abort);
       this.active.delete(controller);
-      this.waiting.values().next().value?.start();
+      for (const waiter of this.waiting) {
+        waiter.start();
+        if (this.active.size >= this.limits.active) break;
+      }
     }
   }
   shutdown() {

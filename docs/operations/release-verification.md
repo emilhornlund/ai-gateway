@@ -33,3 +33,11 @@ The same smoke script accepts the Docker engine by default. Local execution used
 3. If paid generation is wanted, configure billing, a separate API key, an approved model and explicit routes. Run a small text or image call within the operator's budget and check account usage. [Configuration](configuration.md)
 
 Live authentication, refresh across a real upgrade, model access, upstream quota, paid inference, registry publication and production deployment remain unverified. Codex exposes token usage after completion; the SDK provides no hard upstream per-turn output-token setting. Its built-in provider also owns transport retry behavior. The gateway rejects over-budget results and never resubmits a generation call. Local readiness cannot establish account quota or paid API access.
+
+## Deadline and isolation audit
+
+The original release plan is preserved in Git at `568879e:docs/planning/ai-gateway-implementation-plan.md`. A follow-up audit found that delayed Node timers could allow expired queue entries to start, expired readiness checks to dispatch a call, or late results to succeed. The gateway now checks the absolute deadline at each transition. Controlled-clock tests verify these cases without relying on timing jitter.
+
+The updated suite passed 23 tests in 10 files. A Docker-format Linux amd64 production image passed the rootless Podman smoke with no external network, no host mounts, a read-only root, dropped capabilities, non-root UID and bounded scratch. In addition to inspecting model-facing tools, the smoke now waits for the real native Codex process to reach a loopback Responses fixture, cancels the owned worker group, verifies that no live group members remain and checks scratch removal. The fixture overrides only the upstream service for the probe. It does not establish live ChatGPT account behavior.
+
+Paid generation still requires an explicit openai route, billing opt-in and a key. The new routing test keeps a paid adapter present while Codex is unready or failing and verifies zero paid calls. The Codex worker receives only its explicit environment allowlist. The production SDK transport does not receive a caller-controlled base URL. Codex token usage is enforceable after completion; remote inference termination and billing after a disconnect cannot be proven from a local process exit.
