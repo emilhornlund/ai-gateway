@@ -1,5 +1,5 @@
 import { generate } from "./generation.js";
-import { JobStore } from "./jobs.js";
+import { jobState, jobOperation, JobStore } from "./jobs.js";
 import { JobScheduler } from "./job-scheduler.js";
 import { Admission } from "./admission.js";
 import { authenticator, readLimits, type Limits } from "./security.js";
@@ -206,6 +206,47 @@ export function createApp(options: AppOptions = {}): FastifyInstance {
         }),
       }),
     );
+    const ticket = z.object({ jobId: z.uuid(), status: jobState });
+    server.get<{ Params: { id: string } }>(
+      "/api/v1/jobs/:id",
+      {
+        schema: {
+          security,
+          params: json(z.object({ id: z.string() })),
+          response: {
+            ...errors,
+            200: json(
+              ticket.extend({
+                operation: jobOperation,
+                result: z
+                  .object({
+                    requestId: z.string(),
+                    provider: z.string(),
+                    model: z.string(),
+                    usage: usage.optional(),
+                    data: z.union([results.text, results.structured]),
+                  })
+                  .optional(),
+                error: z
+                  .object({ code: errorBody.shape.error.shape.code })
+                  .optional(),
+              }),
+            ),
+          },
+        },
+      },
+      async (req, reply) => {
+        reply.header("Cache-Control", "no-store");
+        const client = identity(req);
+        if (!store) throw new GatewayError("JOB_NOT_FOUND");
+        const job = store.poll(client.id, req.params.id);
+        if (!client.operations.includes(job.operation))
+          throw new GatewayError("JOB_NOT_FOUND");
+        if (job.status === "queued" || job.status === "running")
+          reply.header("Retry-After", "2");
+        return job;
+      },
+    );
     for (const op of operation.options) {
       const response = json(
         z.object({
@@ -225,6 +266,25 @@ export function createApp(options: AppOptions = {}): FastifyInstance {
           },
           schema: {
             security,
+            ...(op === "image"
+              ? {}
+              : {
+                  headers: {
+                    type: "object",
+                    properties: {
+                      prefer: {
+                        type: "string",
+                        description:
+                          "Use respond-async for durable submission.",
+                      },
+                      "idempotency-key": {
+                        type: "string",
+                        description:
+                          "Client-generated UUID required for respond-async.",
+                      },
+                    },
+                  },
+                }),
             body: {
               ...json(requests[op]),
               examples: [
@@ -243,7 +303,25 @@ export function createApp(options: AppOptions = {}): FastifyInstance {
                     : { prompt: "Give a short greeting" },
               ],
             },
-            response: { ...errors, 200: response },
+            response: {
+              ...errors,
+              200: response,
+              ...(op === "image"
+                ? {}
+                : {
+                    202: {
+                      ...json(ticket.extend({ pollUrl: z.string() })),
+                      examples: [
+                        {
+                          jobId: "fa1c001a-03be-4bfc-a0f6-8caeeccf0b52",
+                          status: "queued",
+                          pollUrl:
+                            "/api/v1/jobs/fa1c001a-03be-4bfc-a0f6-8caeeccf0b52",
+                        },
+                      ],
+                    },
+                  }),
+            },
           },
         },
         async (req, reply) => {
@@ -251,6 +329,28 @@ export function createApp(options: AppOptions = {}): FastifyInstance {
             ...metadata.get(req),
             capability: op,
           });
+          const preferences = String(req.headers.prefer ?? "")
+            ?.split(",")
+            .map((value) => value.trim().toLowerCase());
+          if (preferences?.includes("respond-async")) {
+            reply.header("Cache-Control", "no-store");
+            const key = z.uuid().safeParse(req.headers["idempotency-key"]);
+            if (op === "image" || !key.success)
+              throw new GatewayError("INVALID_REQUEST");
+            if (!jobs) throw new GatewayError("CAPABILITY_UNAVAILABLE");
+            const job = jobs.submit(
+              identity(req).id,
+              key.data.toLowerCase(),
+              op,
+              req.body,
+            );
+            const pollUrl = "/api/v1/jobs/" + job.jobId;
+            return reply
+              .code(202)
+              .header("Location", pollUrl)
+              .header("Preference-Applied", "respond-async")
+              .send({ ...job, pollUrl });
+          }
           const connection = new AbortController();
           const abort = () =>
             connection.abort(new GatewayError("DEADLINE_EXCEEDED"));

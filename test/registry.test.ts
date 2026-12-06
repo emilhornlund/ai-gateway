@@ -62,12 +62,12 @@ it("routes only configured capabilities and probes required local readiness", as
     await app.close();
   }
 });
-it("documents the six live routes and denies anonymous discovery", async () => {
+it("documents the seven live routes and denies anonymous discovery", async () => {
   const app = createApp();
   try {
     expect((await app.inject("/api/v1/capabilities")).statusCode).toBe(401);
     const api = app.swagger();
-    expect(Object.keys(api.paths ?? {})).toHaveLength(6);
+    expect(Object.keys(api.paths ?? {})).toHaveLength(7);
     expect(api).toEqual(
       JSON.parse(await readFile("docs/api/openapi.json", "utf8")),
     );
