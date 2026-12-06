@@ -3,6 +3,8 @@ import {
   GatewayError,
   operation,
   type Operation,
+  reasoning,
+  modelId,
   requests,
   results,
   usage,
@@ -10,7 +12,8 @@ import {
 
 const route = z.strictObject({
   provider: z.enum(["codex", "openai"]),
-  model: z.string().min(1),
+  model: modelId,
+  reasoningEfforts: z.array(reasoning).max(3).optional(),
   required: z.boolean().default(true),
 });
 const routesSchema = z.partialRecord(operation, route);
@@ -38,6 +41,7 @@ export type Handler<K extends Operation> = (
 ) => Promise<{
   data: z.infer<(typeof results)[K]>;
   usage?: z.infer<typeof usage>;
+  model?: string;
 }>;
 export type Provider = { ready: () => Promise<boolean> } & {
   [K in Operation]?: Handler<K>;

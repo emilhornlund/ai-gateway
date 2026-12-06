@@ -85,23 +85,28 @@ export function codexProvider(
   const cli = createRequire(import.meta.url).resolve(
     "@openai/codex/bin/codex.js",
   );
+  const probe = async () => {
+    try {
+      const status = await promisify(execFile)(
+        process.execPath,
+        [cli, "-c", 'cli_auth_credentials_store="file"', "login", "status"],
+        {
+          env: { CODEX_HOME: home, HOME: home, PATH: process.env.PATH },
+          timeout: 3000,
+          maxBuffer: 16384,
+        },
+      );
+      return /logged in using chatgpt/i.test(status.stdout + status.stderr);
+    } catch {
+      return false;
+    }
+  };
+  let pending: Promise<boolean> | undefined;
   return {
-    ready: async () => {
-      try {
-        const status = await promisify(execFile)(
-          process.execPath,
-          [cli, "-c", 'cli_auth_credentials_store="file"', "login", "status"],
-          {
-            env: { CODEX_HOME: home, HOME: home, PATH: process.env.PATH },
-            timeout: 3000,
-            maxBuffer: 16384,
-          },
-        );
-        return /logged in using chatgpt/i.test(status.stdout + status.stderr);
-      } catch {
-        return false;
-      }
-    },
+    ready: () =>
+      (pending ??= probe().finally(() => {
+        pending = undefined;
+      })),
     text: async (input, model, ctx) => {
       const { text, usage } = await run(
         home,

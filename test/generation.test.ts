@@ -19,7 +19,7 @@ it("generates text and independently checks recipe and quiz values", async () =>
   const registry = new Registry(
     readRoutes(
       JSON.stringify({
-        text: { provider: "codex", model: "m" },
+        text: { provider: "codex", model: "m", reasoningEfforts: ["low"] },
         structured: { provider: "codex", model: "m" },
       }),
     ),

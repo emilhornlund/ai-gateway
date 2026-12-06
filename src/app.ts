@@ -9,6 +9,10 @@ import {
   GatewayError,
   errorBody,
   operation,
+  reasoning,
+  imageSizes,
+  imageFormats,
+  imageQualities,
   requests,
   results,
   statusCodes,
@@ -35,6 +39,8 @@ export function createApp(options: AppOptions = {}): FastifyInstance {
     logger: options.log ?? false,
     logController: new Fastify.LogController({ disableRequestLogging: true }),
     bodyLimit: limits.bodyBytes,
+    requestTimeout: 30_000,
+    forceCloseConnections: true,
     genReqId: () => randomUUID(),
     ajv: {
       customOptions: {
@@ -58,7 +64,15 @@ export function createApp(options: AppOptions = {}): FastifyInstance {
   app.addHook("preClose", async () => admission.shutdown());
   const metadata = new WeakMap<
     FastifyRequest,
-    { clientId?: string; capability?: Operation; errorCode?: string }
+    {
+      clientId?: string;
+      capability?: Operation;
+      errorCode?: string;
+      provider?: string;
+      model?: string;
+      queueOutcome?: string;
+      usage?: z.infer<typeof usage>;
+    }
   >();
   app.addHook("onResponse", async (req, reply) => {
     req.log.info(
@@ -85,7 +99,7 @@ export function createApp(options: AppOptions = {}): FastifyInstance {
           ? "PAYLOAD_TOO_LARGE"
           : err instanceof Error &&
               "statusCode" in err &&
-              err.statusCode === 400
+              (err.statusCode === 400 || err.statusCode === 415)
             ? "INVALID_REQUEST"
             : "INTERNAL_ERROR";
     metadata.set(req, { ...metadata.get(req), errorCode: code });
@@ -141,7 +155,15 @@ export function createApp(options: AppOptions = {}): FastifyInstance {
             200: json(
               z.object({
                 capabilities: z.array(
-                  z.object({ operation, model: z.string() }),
+                  z.object({
+                    operation,
+                    model: z.string(),
+                    provider: z.enum(["codex", "openai"]),
+                    reasoningEfforts: z.array(reasoning).optional(),
+                    sizes: z.array(imageSizes).optional(),
+                    formats: z.array(imageFormats).optional(),
+                    qualities: z.array(imageQualities).optional(),
+                  }),
                 ),
               }),
             ),
@@ -151,7 +173,22 @@ export function createApp(options: AppOptions = {}): FastifyInstance {
       async (req) => ({
         capabilities: allowed(req).flatMap((op) => {
           const route = registry.routes[op];
-          return route ? [{ operation: op, model: route.model }] : [];
+          return route
+            ? [
+                {
+                  operation: op,
+                  model: route.model,
+                  provider: route.provider,
+                  ...(op === "image"
+                    ? {
+                        sizes: imageSizes.options,
+                        formats: imageFormats.options,
+                        qualities: imageQualities.options,
+                      }
+                    : { reasoningEfforts: route.reasoningEfforts ?? [] }),
+                },
+              ]
+            : [];
         }),
       }),
     );
@@ -173,18 +210,41 @@ export function createApp(options: AppOptions = {}): FastifyInstance {
           },
           schema: {
             security,
-            body: json(requests[op]),
+            body: {
+              ...json(requests[op]),
+              examples: [
+                op === "structured"
+                  ? {
+                      prompt: "Return a greeting",
+                      schema: {
+                        type: "object",
+                        properties: { greeting: { type: "string" } },
+                        required: ["greeting"],
+                        additionalProperties: false,
+                      },
+                    }
+                  : op === "image"
+                    ? { prompt: "A blue circle", format: "png" }
+                    : { prompt: "Give a short greeting" },
+              ],
+            },
             response: { ...errors, 200: response },
           },
         },
         async (req, reply) => {
-          metadata.set(req, { ...metadata.get(req), capability: op });
+          const route = registry.routes[op];
+          metadata.set(req, {
+            ...metadata.get(req),
+            capability: op,
+            ...(route ? { provider: route.provider, model: route.model } : {}),
+          });
           const connection = new AbortController();
           const abort = () =>
             connection.abort(new GatewayError("DEADLINE_EXCEEDED"));
           reply.raw.once("close", abort);
+          if (reply.raw.destroyed) abort();
           try {
-            return await generate(
+            const result = await generate(
               op,
               req.body,
               registry,
@@ -192,7 +252,19 @@ export function createApp(options: AppOptions = {}): FastifyInstance {
               admission,
               req.id,
               connection.signal,
+              (queued) =>
+                metadata.set(req, {
+                  ...metadata.get(req),
+                  queueOutcome: queued ? "admitted_after_wait" : "admitted",
+                }),
             );
+            metadata.set(req, {
+              ...metadata.get(req),
+              provider: result.provider,
+              model: result.model,
+              ...(result.usage ? { usage: result.usage } : {}),
+            });
+            return result;
           } finally {
             reply.raw.off("close", abort);
           }

@@ -33,7 +33,14 @@ it("routes only configured capabilities and probes required local readiness", as
     expect((await app.inject("/api/v1/health")).statusCode).toBe(200);
     expect(
       (await app.inject("/api/v1/capabilities")).json().capabilities,
-    ).toEqual([{ operation: "text", model: "a" }]);
+    ).toEqual([
+      {
+        operation: "text",
+        model: "a",
+        provider: "codex",
+        reasoningEfforts: [],
+      },
+    ]);
     for (const [op, payload, code] of [
       ["image", { prompt: "x" }, "CAPABILITY_UNAVAILABLE"],
       ["text", { prompt: "x", unknown: "private-sentinel" }, "INVALID_REQUEST"],

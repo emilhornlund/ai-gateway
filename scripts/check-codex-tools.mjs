@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { mkdtemp } from "node:fs/promises";
+import { mkdtemp, rm } from "node:fs/promises";
 import { Codex } from "@openai/codex-sdk";
 import { runTurn } from "../dist/providers/codex-turn.js";
 import { zstdDecompressSync, gunzipSync } from "node:zlib";
@@ -43,8 +43,10 @@ try {
       }),
   );
 } catch {
+  // The fixture ends the turn with HTTP 400 after capturing the tool descriptors.
 } finally {
   server.close();
+  await rm(dir, { recursive: true, force: true });
 }
 if (!names) throw Error("No local fixture request reached");
 const allowed = new Set(["request_user_input"]);

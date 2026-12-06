@@ -16,5 +16,8 @@ for(let attempt=0;attempt<30;attempt++){
 }
 for(const [path,status] of [["health",200],["ready",200],["capabilities",401]])assert.equal((await fetch("http://127.0.0.1:8080/api/v1/"+path)).status,status);
 '
+script_dir=$(dirname "$0")
+"$engine" exec -i -w /app/scripts "$id" node --input-type=module < "$script_dir/check-container-generation.mjs"
+"$engine" exec -i -w /app/scripts "$id" node --input-type=module < "$script_dir/check-codex-tools.mjs"
 "$engine" stop -t 10 "$id" >/dev/null
 test "$("$engine" inspect --format '{{.State.ExitCode}}' "$id")" = 0

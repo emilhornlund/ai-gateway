@@ -18,7 +18,7 @@ The operator runs `codex login --device-auth` with the same runtime version, ser
 
 ## Verification status
 
-The compatibility test exercises construction only. CLI help from the pinned runtime independently confirms device login and login status. Account eligibility, device sign-in, credential refresh, model availability, inference and quota have not been tested. Effective tool restrictions, scratch cleanup and process-tree termination require adapter and container tests before release.
+The compatibility test exercises construction only. CLI help from the pinned runtime independently confirms device login and login status. Account eligibility, device sign-in, credential refresh, model availability, inference and quota have not been tested. The adapter verification below covers effective tool restrictions, scratch cleanup and process termination.
 
 ## Adapter operation
 

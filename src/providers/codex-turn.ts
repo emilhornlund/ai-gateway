@@ -50,6 +50,9 @@ export async function runTurn(
     },
     config: {
       forced_login_method: "chatgpt",
+      log_dir: scratch,
+      sqlite_home: scratch,
+      history: { persistence: "none" },
       cli_auth_credentials_store: "file",
       model_provider: "openai",
       web_search: "disabled",

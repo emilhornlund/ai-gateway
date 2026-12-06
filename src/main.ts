@@ -1,3 +1,4 @@
+import { imageModels } from "./providers/image.js";
 import { apiProvider } from "./providers/openai.js";
 import { codexProvider } from "./providers/codex.js";
 import { readLimits } from "./security.js";
@@ -6,6 +7,13 @@ import { createApp } from "./app.js";
 
 const routes = readRoutes(process.env.GATEWAY_ROUTES);
 const limits = readLimits(process.env.GATEWAY_LIMITS);
+if (
+  routes.image &&
+  (routes.image.provider !== "openai" ||
+    !imageModels.has(routes.image.model) ||
+    routes.image.reasoningEfforts)
+)
+  throw new Error("Unsupported image route");
 const providers = Object.values(routes).some(
   (route) => route.provider === "codex",
 )

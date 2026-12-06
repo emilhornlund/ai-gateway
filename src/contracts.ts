@@ -2,7 +2,11 @@ import { z } from "zod";
 
 export const operation = z.enum(["text", "structured", "image"]);
 export type Operation = z.infer<typeof operation>;
+export const modelId = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/);
 export const reasoning = z.enum(["low", "medium", "high"]);
+export const imageSizes = z.enum(["1024x1024", "1536x1024", "1024x1536"]);
+export const imageFormats = z.enum(["png", "jpeg", "webp"]);
+export const imageQualities = z.enum(["low", "medium", "high"]);
 const prompt = z.string().min(1);
 export const requests = {
   text: z.strictObject({ prompt, reasoningEffort: reasoning.optional() }),
@@ -13,9 +17,9 @@ export const requests = {
   }),
   image: z.strictObject({
     prompt,
-    size: z.enum(["1024x1024", "1536x1024", "1024x1536"]).optional(),
-    quality: z.enum(["low", "medium", "high"]).optional(),
-    format: z.enum(["png", "jpeg", "webp"]).optional(),
+    size: imageSizes.optional(),
+    quality: imageQualities.optional(),
+    format: imageFormats.optional(),
   }),
 };
 export const results = {

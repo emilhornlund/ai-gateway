@@ -1,12 +1,12 @@
 # Configuration
 
-`GATEWAY_ROUTES` is a non-secret JSON object. The default is `{}`. Allowed keys are text, structured and image. Each route requires a provider (codex or openai) and nonempty model ID. The optional boolean required defaults to true and controls the local readiness probe. An invalid table or missing registered adapter prevents startup. Example for a future configured adapter:
+`GATEWAY_ROUTES` is a non-secret JSON object. The default is `{}`. Allowed keys are text, structured and image. Each route requires a provider (codex or openai) and nonempty model ID. The optional boolean required defaults to true and controls the local readiness probe. An invalid table or missing registered adapter prevents startup. Example for a Codex route:
 
 ```json
-{"text":{"provider":"codex","model":"OPERATOR_MODEL","required":true}}
+{"text":{"provider":"codex","model":"OPERATOR_MODEL","required":true,"reasoningEfforts":["low","medium"]}}
 ```
 
-The current production factory accepts the empty configuration. Configure credentials separately from routing settings.
+An empty table disables all generation. The optional reasoningEfforts array allows model-specific low, medium and high settings for text or structured requests. Omit it to use the provider default and reject caller overrides. Model IDs may contain letters, digits, dot, colon, underscore and hyphen, up to 128 characters. Configure credentials separately from routing settings.
 
 ## Clients and limits
 
@@ -34,3 +34,13 @@ GATEWAY_LIMITS.outputTokens defaults to 4096 and accepts 1–32768 tokens. Codex
 The gateway creates the official OpenAI client only for an explicitly routed openai operation with GATEWAY_API_BILLING set to enabled and a nonempty OPENAI_API_KEY. Billing is disabled by default. A route without explicit billing approval fails startup; a missing key leaves an explicitly enabled provider locally unready. A key alone activates nothing. Use runtime secret injection. The adapter fixes the official API origin, disables SDK logging and retries, requests store=false and supplies the configured output-token limit.
 
 To smoke test voluntarily, set a small token budget, configure one route and select a supported model in an account with an operator-approved spending budget. Use a short non-sensitive prompt and check the returned provider and usage. Usage fields are counts, not prices. A completed call can incur API charges independently of ChatGPT. Remove the route and billing setting to disable future API calls. CI uses an injected SDK transport.
+
+## Provisioning a client
+
+Generate a distinct token for each client in your secret manager. A client entry has the shape below; replace the placeholder before startup. Use a secret manager or mode-0600 runtime environment file, and give the caller only its own token. Clients may have zero permitted generation operations. Configure at most 128 clients and three operations per client. In Compose, leave GATEWAY_BIND unset to use the image's private-network binding.
+
+```json
+[{"id":"local-operator","token":"<replace-with-32-random-bytes-encoded-as-hex>","operations":["text","structured"]}]
+```
+
+GATEWAY_CODEX_HOME is a non-secret absolute path, defaulting to /var/lib/ai-gateway/codex; its contents are sensitive. OPENAI_API_KEY is an optional secret with no default. GATEWAY_API_BILLING is unset by default and must equal enabled for a paid route. See [private deployment](deployment.md) for the network bind and credential volume.

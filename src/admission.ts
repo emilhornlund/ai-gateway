@@ -12,11 +12,13 @@ export class Admission {
     requestId: string,
     client: AbortSignal,
     work: (ctx: ExecutionContext) => Promise<T>,
+    onAdmit?: (queued: boolean) => void,
   ): Promise<T> {
     if (this.closed) throw new GatewayError("PROVIDER_NOT_READY");
     client.throwIfAborted();
     const controller = new AbortController();
-    if (this.active.size < this.limits.active) this.active.add(controller);
+    const queued = this.active.size >= this.limits.active;
+    if (!queued) this.active.add(controller);
     else {
       if (this.waiting.size >= this.limits.waiting)
         throw new GatewayError("QUEUE_FULL");
@@ -52,6 +54,7 @@ export class Admission {
     const timer = setTimeout(abort, this.limits.executionMs);
     client.addEventListener("abort", abort, { once: true });
     try {
+      onAdmit?.(queued);
       if (client.aborted) abort();
       controller.signal.throwIfAborted();
       const result = await work({

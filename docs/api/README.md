@@ -2,7 +2,7 @@
 
 Use the generated [OpenAPI document](openapi.json) for request and response schemas. Regenerate it with `pnpm openapi`. Health and readiness are local probes. Readiness is healthy when every required configured route has an available adapter and a successful local readiness check. With no routes configured, the process is ready and advertises no generation capabilities.
 
-Generation and discovery deny anonymous requests. Responses to errors carry a stable code, safe message and server-generated request ID. Generation is unavailable until an adapter and execution controls are enabled.
+Generation and discovery deny anonymous requests. Responses to errors carry a stable code, safe message and server-generated request ID. Generation requires an explicitly routed and locally ready adapter.
 
 ## Text and structured requests
 
@@ -27,3 +27,20 @@ curl --fail-with-body --silent -H "Authorization: Bearer $GATEWAY_TOKEN" \
 ```
 
 The size budget covers the encoded JSON response. Base64 requires four bytes per three image bytes, plus envelope overhead. Raster verification may allocate about 6 MiB per active request in addition to compressed data, SDK JSON, encoded text and native decoder overhead. No URLs are fetched or files stored by the image adapter.
+
+## Calling the service
+
+Set GATEWAY_URL to the private service URL (or http://127.0.0.1:8080 locally) and supply GATEWAY_TOKEN securely in the calling environment. Inspect supported route options first.
+
+```sh
+curl --fail --silent -H "Authorization: Bearer $GATEWAY_TOKEN" "$GATEWAY_URL/api/v1/capabilities"
+curl --fail --silent -H "Authorization: Bearer $GATEWAY_TOKEN" -H 'Content-Type: application/json' \
+  --data '{"prompt":"Give a short greeting"}' "$GATEWAY_URL/api/v1/generate/text"
+curl --fail --silent -H "Authorization: Bearer $GATEWAY_TOKEN" -H 'Content-Type: application/json' \
+  --data '{"prompt":"Return a greeting","schema":{"type":"object","properties":{"greeting":{"type":"string"}},"required":["greeting"],"additionalProperties":false}}' \
+  "$GATEWAY_URL/api/v1/generate/structured"
+```
+
+The [Node.js TypeScript example](../../examples/generate.ts) performs one selected operation at a time. Run it with `node examples/generate.ts text`, `node examples/generate.ts structured` or `node examples/generate.ts image`. Choose an enabled capability. Each invocation can consume provider quota. The image example creates circle.png exclusively in the current directory.
+
+Success envelopes contain requestId, provider, model, data and optional usage (inputTokens/outputTokens). Model contains the resolved upstream identifier when reported, otherwise the server-configured identifier. Text data contains text, structured data contains value, and image data contains mimeType and base64. Errors carry error.code, error.message and error.requestId. See [failure handling and status codes](../operations/troubleshooting.md). A 500 INTERNAL_ERROR represents a sanitized unexpected service failure.

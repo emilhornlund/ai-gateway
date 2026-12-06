@@ -110,11 +110,63 @@
                           },
                           "model": {
                             "type": "string"
+                          },
+                          "provider": {
+                            "type": "string",
+                            "enum": [
+                              "codex",
+                              "openai"
+                            ]
+                          },
+                          "reasoningEfforts": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "low",
+                                "medium",
+                                "high"
+                              ]
+                            }
+                          },
+                          "sizes": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "1024x1024",
+                                "1536x1024",
+                                "1024x1536"
+                              ]
+                            }
+                          },
+                          "formats": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "png",
+                                "jpeg",
+                                "webp"
+                              ]
+                            }
+                          },
+                          "qualities": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "low",
+                                "medium",
+                                "high"
+                              ]
+                            }
                           }
                         },
                         "required": [
                           "operation",
-                          "model"
+                          "model",
+                          "provider"
                         ],
                         "additionalProperties": false
                       }
@@ -657,6 +709,9 @@
                   "prompt"
                 ],
                 "additionalProperties": false
+              },
+              "example": {
+                "prompt": "Give a short greeting"
               }
             }
           }
@@ -1260,6 +1315,21 @@
                   "schema"
                 ],
                 "additionalProperties": false
+              },
+              "example": {
+                "prompt": "Return a greeting",
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "greeting": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "greeting"
+                  ],
+                  "additionalProperties": false
+                }
               }
             }
           }
@@ -1869,6 +1939,10 @@
                   "prompt"
                 ],
                 "additionalProperties": false
+              },
+              "example": {
+                "prompt": "A blue circle",
+                "format": "png"
               }
             }
           }

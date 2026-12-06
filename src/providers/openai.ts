@@ -34,7 +34,8 @@ function boundedFetch(fetcher: typeof fetch, max: number): typeof fetch {
     });
   };
 }
-export function apiError(error: unknown): GatewayError {
+/** Maps SDK failures without retaining upstream bodies or messages. */
+function apiError(error: unknown): GatewayError {
   if (error instanceof GatewayError) return error;
   if (error instanceof OpenAI.APIError) {
     if (error.cause instanceof GatewayError) return error.cause;
@@ -93,6 +94,7 @@ export function apiProvider(
         throw new GatewayError("INVALID_OUTPUT");
       return {
         text,
+        ...(r.model ? { model: r.model } : {}),
         ...(r.usage
           ? {
               usage: {

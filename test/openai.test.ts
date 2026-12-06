@@ -9,6 +9,7 @@ const limits = readLimits(),
   });
 const ok = (text: string) => ({
   status: "completed",
+  model: "resolved-model",
   output: [
     {
       type: "message",
@@ -34,6 +35,7 @@ it("requires explicit billing and credentials and maps Responses requests with n
   );
   expect(result).toEqual({
     data: { value: { count: 1 } },
+    model: "resolved-model",
     usage: { inputTokens: 2, outputTokens: 1 },
   });
   const args = fetcher.mock.calls[0];

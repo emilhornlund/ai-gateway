@@ -28,6 +28,7 @@ function config<T>(schema: z.ZodType<T>, raw: string, name: string): T {
     throw new Error("Invalid " + name);
   }
 }
+/** Validates byte, token, queue and time budgets before the server starts. */
 export function readLimits(raw?: string) {
   return config(limits, raw ?? "{}", "GATEWAY_LIMITS");
 }
@@ -58,6 +59,7 @@ export function authenticator(raw?: string) {
     return { id: record.id, operations: record.operations };
   };
 }
+/** Enforces the limit in UTF-8 bytes, including multibyte input. */
 export function checkBytes(value: string, max: number) {
   if (Buffer.byteLength(value) > max)
     throw new GatewayError("PAYLOAD_TOO_LARGE");

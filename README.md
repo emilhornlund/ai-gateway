@@ -1,105 +1,48 @@
 # AI Gateway
 
-A lightweight, self-hosted, provider-independent AI gateway for text generation, structured outputs and image generation.
+A private, single-operator HTTP service for text, JSON Schema-constrained results and single images. The primary provider is the official Codex SDK using runtime-managed ChatGPT authentication. An independently configured OpenAI API provider supports text, structured results and images with explicit billing approval. The service never falls back between them.
 
-AI Gateway is a private, self-hosted proof of concept for experimenting with AI provider integrations through a lightweight Node.js REST service.
+## Run locally
 
-Its primary objective is to use the official Codex SDK with ChatGPT account authentication, without requiring an OpenAI API key.
-
-The project is intended exclusively for personal experimentation on the operator's own infrastructure.
-
-**Status:** The local HTTP skeleton supports process liveness. Generation and provider support are planned.
-
-## Planned capabilities
-
-- Text and JSON Schema-constrained structured generation.
-- Image generation through an explicitly configured supported provider.
-- Provider-independent HTTP contracts and capability discovery.
-- Per-application authentication, bounded execution, cancellation, structured logging and normalized errors.
-- Docker deployment on a private network, with GHCR image publication via GitHub Actions.
-
-## Architecture
-
-```mermaid
-flowchart LR
-  U[Operator] --> G[AI Gateway]
-  G --> C[Codex SDK: primary]
-  G --> O[OpenAI API: optional]
-```
-
-The gateway is responsible for provider integration, authentication, request validation, execution controls, structured output validation and normalized error handling.
-
-### Provider strategy
-
-| Provider | Intended role | Status |
-| --- | --- | --- |
-| Codex SDK | Primary provider using ChatGPT account authentication | Planned |
-| OpenAI API | Optional provider for text, structured outputs and image generation | Planned |
-| Fake provider | Deterministic local and CI tests | Planned, test-only |
-| Ollama / other providers | Future extensions | Out of scope for first release |
-
-The Codex SDK is the primary integration and the central motivation for the project.
-
-Authentication is handled through the official Codex runtime using supported ChatGPT sign-in mechanisms. Credentials are persisted securely across Docker container restarts and upgrades.
-
-The standard OpenAI API provider is optional and requires explicit configuration. No automatic fallback or hidden API billing is permitted.
-
-## Planned technology stack
-
-Node.js LTS · TypeScript · Fastify · Zod · pnpm · Pino · Vitest · OpenAPI · OpenSpec · Docker · GitHub Actions
-
-## Planned API
-
-| Method | Endpoint | Purpose |
-| --- | --- | --- |
-| `POST` | `/api/v1/generate/text` | Generate text |
-| `POST` | `/api/v1/generate/structured` | Generate validated JSON |
-| `POST` | `/api/v1/generate/image` | Generate an image |
-| `GET` | `/api/v1/capabilities` | Discover available client-authorized capabilities |
-| `GET` | `/api/v1/health` | Liveness |
-| `GET` | `/api/v1/ready` | Readiness |
-
-Generation and capability requests will require an internal service token. The final API contract, supported options and examples will be documented during implementation.
-
-## Development
-
-Use Node.js 24.18.0 and pnpm 12.23.0 with the committed lockfile.
+Use Node.js 24.18.0 and pnpm 12.23.0. With no settings, the gateway listens on loopback, exposes its local health probes and denies access to private operations.
 
 ```sh
 pnpm install --frozen-lockfile
+pnpm build
+pnpm start
+```
+
+From another terminal, run `curl --fail http://127.0.0.1:8080/api/v1/health`. To enable generation, provision a client, select server-side capability routes, and complete the appropriate provider authentication. Local readiness checks do not submit inference requests.
+
+## Operations
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | /api/v1/health | Process liveness |
+| GET | /api/v1/ready | Required providers' local readiness |
+| GET | /api/v1/capabilities | Authorized configured operations, models and options |
+| POST | /api/v1/generate/text | Generate text |
+| POST | /api/v1/generate/structured | Generate independently validated JSON |
+| POST | /api/v1/generate/image | Generate one verified image |
+
+The service targets a private Docker network on Linux amd64. Use the deployment example without host ports. Live provider access, publication and deployment require operator action.
+
+- [API examples and errors](docs/api/README.md) and [generated OpenAPI](docs/api/openapi.json)
+- [Configuration and client provisioning](docs/operations/configuration.md)
+- [Architecture](docs/architecture/overview.md), [Codex authentication and isolation](docs/architecture/codex-integration.md) and [security model](docs/architecture/security.md)
+- [Private deployment and rollback](docs/operations/deployment.md) and [troubleshooting](docs/operations/troubleshooting.md)
+- [Release verification evidence](docs/operations/release-verification.md)
+
+## Development
+
+```sh
 pnpm lint
 pnpm format:check
 pnpm typecheck
 pnpm test
-pnpm build
+pnpm openapi
+pnpm openapi:check
+pnpm exec openspec validate --all --strict
 ```
 
-Run `pnpm start` after building, then `curl http://127.0.0.1:8080/api/v1/health`. The process returns `{"status":"ok"}` without provider credentials. Use `pnpm exec openspec` for the pinned project CLI.
-
-## Deployment target
-
-| Property | Planned value |
-| --- | --- |
-| Repository | `emilhornlund/ai-gateway` |
-| Container image | `ghcr.io/emilhornlund/ai-gateway` |
-| Container name | `ai-gateway` |
-| Internal URL | `http://ai-gateway:8080` |
-| Network | `core-network` (external Docker network) |
-| Infrastructure configuration | `infra/ai-gateway/` in the separate infrastructure repository |
-
-The gateway is intended for backend-to-backend calls on the operator's private Docker network. It will not publish a host port or require a public domain/reverse proxy. Credentials must be supplied at runtime and never committed. Deployment configuration, health checks, upgrades and recovery instructions will be added to the operations documentation.
-
-## Documentation
-
-- [Initial implementation plan](docs/planning/ai-gateway-implementation-plan.md) — proposed scope, architecture, OpenSpec changes and acceptance criteria.
-- [Agent instructions](AGENTS.md) — development standards, security requirements and commit/archive workflow.
-
-Permanent architecture, API and operations guides will be added as their corresponding changes are implemented. The temporary initial plan may be removed after completion, with decisions retained in the permanent documentation and OpenSpec archive; update this README at that point.
-
-## Scope
-
-AI Gateway is a private, single-user proof of concept for experimenting with official AI provider SDKs.
-
-It runs on the operator's own infrastructure and is intended exclusively for personal use.
-
-The project does not provide public access, multi-user functionality, subscription sharing or integrations with other applications.
+Tests use fixtures, temporary directories and loopback sockets. Generation tests do not require accounts, API keys or paid calls. The project keeps durable behavioral requirements under [OpenSpec](openspec/specs/) and follows the [repository instructions](AGENTS.md).
