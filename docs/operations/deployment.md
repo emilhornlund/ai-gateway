@@ -26,10 +26,18 @@ For upgrade or rollback, use the digest from the desired release, recreate the p
 
 ## Durable jobs
 
-For local use, choose a private, persistent directory and set its absolute path as GATEWAY_JOBS_DIR in .env. To enable the protected jobs volume in Compose, include both `-f compose.yaml -f compose.jobs.yaml` on your normal Compose command. The image provisions /var/lib/ai-gateway/jobs for UID 1000 with mode 0700. Use a single replica and a local filesystem supporting SQLite locks. Keep provider credentials in their separate volume.
+For local use, choose a private, persistent directory and set its absolute path as GATEWAY_JOBS_DIR in .env. The [single Compose file](../../infra/ai-gateway/compose.yaml) mounts a dedicated jobs volume. Leave `GATEWAY_JOBS_DIR` unset for synchronous-only operation. To accept async submissions too, add this line to `.env.runtime` beside the Compose file and recreate the service:
+
+```dotenv
+GATEWAY_JOBS_DIR=/var/lib/ai-gateway/jobs
+```
+
+If upgrading from `compose.jobs.yaml`, set that variable before removing the override from your Compose command. Keep the same Compose project name so the service reuses the existing jobs and credential volumes. See the [submission and polling examples](../api/README.md#async-generation).
+
+The image provisions /var/lib/ai-gateway/jobs for UID 1000 with mode 0700. Use a single replica and a local filesystem supporting SQLite locks. Keep provider credentials in their separate volume.
 
 Submissions reserve storage for the configured maximum output before acceptance. The default budget is 256 MiB. The database, WAL and filesystem metadata require additional free disk space. Watch the aggregate minute-level job storage logs for counts, used database bytes, reserved bytes and expired rows deleted since startup. Cleanup runs on startup and while idle. Disk full and shared queue full responses allow callers to back off; keep the same key on retry.
 
 Queued jobs retain admission order across restart and expire 15 minutes after submission. A running job interrupted by a process crash is marked outcome_unknown. Inspect that status before deciding to spend quota on a new request. Results, terminal errors and duplicate protection expire one hour after completion. Protect volume access and any backups because prompts and outputs can be sensitive.
 
-To roll back, first let accepted work finish and collect required results. Stop the service, remove the jobs override or unset GATEWAY_JOBS_DIR, and restart on the desired image. Preserve the volume for recovery; removing it permanently loses pending work, results and duplicate protection.
+To roll back, first let accepted work finish and collect required results. Stop the service, unset GATEWAY_JOBS_DIR in the runtime environment, and restart on the desired image. Preserve the volume for recovery; removing it permanently loses pending work, results and duplicate protection.

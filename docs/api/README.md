@@ -69,7 +69,17 @@ curl --fail-with-body -sS -X POST "$GATEWAY_URL/api/v1/generate/text" \
   -d '{"prompt":"Give a short greeting"}'
 ```
 
-With multiple configured routes include the desired provider/model selector. For structured output, use the structured endpoint and include your schema. Set POLL_URL to the relative pollUrl from the 202 response, then run:
+For a separate structured job, generate a fresh key once and submit the schema with the prompt:
+
+```sh
+structured_key=$(node -p 'crypto.randomUUID()')
+curl --fail-with-body -sS "$GATEWAY_URL/api/v1/generate/structured" \
+  -H "Authorization: Bearer $GATEWAY_TOKEN" -H 'Content-Type: application/json' \
+  -H 'Prefer: respond-async' -H "Idempotency-Key: $structured_key" \
+  -d '{"prompt":"Return a greeting","schema":{"type":"object","properties":{"greeting":{"type":"string"}},"required":["greeting"],"additionalProperties":false}}'
+```
+
+Both examples assume one configured route for the operation. With multiple choices, include the desired `route` in the body and reuse that same body on every retry. Set POLL_URL to the relative pollUrl from the 202 response, then run:
 
 ```sh
 curl --fail-with-body -sS -H "Authorization: Bearer $GATEWAY_TOKEN" "$GATEWAY_URL$POLL_URL"
