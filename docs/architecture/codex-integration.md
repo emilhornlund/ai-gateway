@@ -1,0 +1,21 @@
+# Codex integration
+
+## Compatibility baseline
+
+The project pins the official `@openai/codex-sdk` 0.174.0. Its distributed declarations in `dist/index.d.ts` define the public contract. Its JavaScript implementation launches the matching platform executable with `codex exec`, writes input to stdin and consumes JSON lines from stdout. The lockfile includes the Linux x64 package. Run `pnpm test test/codex-compatibility.test.ts` to exercise local SDK initialization and fresh thread construction without starting inference. [Official SDK guide](https://learn.chatgpt.com/docs/codex-sdk)
+
+## Authentication lifecycle
+
+The operator runs `codex login --device-auth` with the same runtime version, service UID and dedicated CODEX_HOME as the service. Follow the URL and one-time code locally. Check `codex login status` before enabling generation. The runtime manages the credential store and refresh. Use a single private persistent volume for credentials, directory permissions 0700, and a single writer. Keep scratch, logs and session transcripts off persistent credential storage. Reuse the volume across upgrades. To revoke local access, stop accepting work, run `codex logout` in the same environment, then repeat device login if needed. The service must never open the credential file. Missing login degrades readiness without triggering sign-in. [Official authentication guide](https://learn.chatgpt.com/docs/auth)
+
+## Adapter decisions
+
+- Construct the client with an explicit environment allowlist. The installed SDK copies the entire parent environment when env is omitted. Omit apiKey and alternate endpoints. Keep provider billing and model selection under operator control.
+- Create a fresh thread and scratch directory per request. ThreadOptions supports workingDirectory, skipGitRepoCheck, model, modelReasoningEffort, read-only sandbox, disabled network access and web search, and approvalPolicy never. Sandbox and approval choices alone allow some tools. Inspect the effective tool inventory inside the worker container before enabling it.
+- Pass outputSchema for structured work and validate parsed output independently. Turn reports finalResponse and nullable usage. Map input_tokens and output_tokens when available. Model-specific reasoning support and quota require separate live checks. No typed per-turn output-token limit appears in this version. Use bounded runtime configuration where supported and enforce byte limits independently.
+- TurnOptions.signal reaches the spawned process. The SDK calls kill during cleanup but does not expose a process-tree termination handshake. For hard deadlines, isolate SDK execution in an owned process group, terminate it on abort and confirm exit before releasing concurrency. The SDK collects stderr and may embed it in an exception. Map failures without exposing the original error.
+- The SDK accepts text and local image input. It has no typed single-image generation result. Keep image generation out of this adapter unless a subsequent investigation establishes a supported output contract.
+
+## Verification status
+
+The compatibility test exercises construction only. CLI help from the pinned runtime independently confirms device login and login status. Account eligibility, device sign-in, credential refresh, model availability, inference and quota have not been tested. Effective tool restrictions, scratch cleanup and process-tree termination require adapter and container tests before release.
