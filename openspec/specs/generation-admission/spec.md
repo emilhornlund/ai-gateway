@@ -56,3 +56,12 @@ Admission SHALL reject expired work at slot handoff, before invoking the provide
 
 - **WHEN** readiness or an active turn completes after its deadline before timer delivery
 - **THEN** the gateway rejects the request and never dispatches a generation call after expired readiness.
+
+### Requirement: Two default execution slots
+
+The shared scheduler SHALL default to two simultaneous generations, eight waiting slots and the existing deadlines, with explicit overrides honored.
+
+#### Scenario: Two default execution slots
+
+- **WHEN** three requests overlap under default limits
+- **THEN** two run concurrently and the third waits for cleanup.
