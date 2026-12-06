@@ -1,11 +1,12 @@
 """Simulate interruption at each external write without network credentials."""
 
+import os
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
 
-from release import Release, digest
+from release import Release, digest, main
 
 
 class ReleaseTests(unittest.TestCase):
@@ -75,3 +76,32 @@ class ReleaseTests(unittest.TestCase):
         for tag in ["v01.2.3", "v1.2", "latest", "v1.2.3-rc.1", "v1.2.3\n"]:
             with self.assertRaises(ValueError):
                 Release("operator/gateway", self.release.sha, tag, self.release.directory)
+
+
+class PackageVersionTests(unittest.TestCase):
+    def setUp(self):
+        env = {"GITHUB_REF": "refs/heads/main", "GITHUB_REPOSITORY": "operator/gateway",
+               "GITHUB_SHA": "a" * 40, "VERSION": "v1.2.3", "RUNNER_TEMP": "/tmp",
+               "GITHUB_ACTOR": "operator", "GH_TOKEN": "fixture", "EXPECTED_DIGEST": "fixture"}
+        self.enterContext(patch.dict(os.environ, env))
+        self.command = self.enterContext(patch("release.run"))
+        self.command.return_value.stdout = env["GITHUB_SHA"]
+
+    def test_exact_match_reaches_publication(self):
+        with patch("sys.argv", ["release.py", "publish"]), patch.object(
+            Path, "read_text", return_value='{"version":"1.2.3"}'
+        ), patch.object(Release, "publish") as publish:
+            main()
+        publish.assert_called_once_with("fixture")
+
+    def test_rejects_mismatch_and_invalid_manifest_before_registry_login(self):
+        for phase in ("prepare", "publish"):
+            for manifest in ('{"version":"1.2.4"}', '{"version":"v1.2.3"}',
+                             '{"version":123}', '{}', '[]', 'invalid json'):
+                with self.subTest(phase=phase, manifest=manifest), patch(
+                    "sys.argv", ["release.py", phase]
+                ), patch.object(Path, "read_text", return_value=manifest):
+                    self.command.reset_mock()
+                    with self.assertRaises(ValueError):
+                        main()
+                    self.command.assert_called_once_with("git", "rev-parse", "HEAD", capture_output=True)

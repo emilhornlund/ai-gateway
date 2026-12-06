@@ -108,6 +108,11 @@ def main():
                       os.environ["VERSION"], Path(os.environ["RUNNER_TEMP"]) / "release-image")
     require(run("git", "rev-parse", "HEAD", capture_output=True).stdout.strip() == release.sha,
             "Checkout differs from dispatch commit")
+    manifest = json.loads(Path("package.json").read_text(encoding="utf-8"))
+    package_version = manifest.get("version") if isinstance(manifest, dict) else None
+    require(isinstance(package_version, str), "package.json must declare a string version")
+    require(package_version == release.version[1:],
+            f"Requested tag {release.version} does not match package.json version {package_version!r}")
     run("skopeo", "login", "ghcr.io", "--username", os.environ["GITHUB_ACTOR"],
         "--password-stdin", input=os.environ["GH_TOKEN"])
     if sys.argv[1:] == ["prepare"]:
