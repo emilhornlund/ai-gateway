@@ -1,3 +1,10 @@
+import { Admission } from "./admission.js";
+import {
+  authenticator,
+  readLimits,
+  checkBytes,
+  type Limits,
+} from "./security.js";
 import { randomUUID } from "node:crypto";
 import Fastify, { type FastifyInstance, type FastifyRequest } from "fastify";
 import swagger from "@fastify/swagger";
@@ -16,13 +23,22 @@ import { Registry } from "./registry.js";
 
 export interface AppOptions {
   registry?: Registry;
+  clients?: string;
+  limits?: Limits;
+  log?: boolean | { stream: NodeJS.WritableStream };
   authorize?: (request: FastifyRequest) => readonly Operation[];
 }
 const json = (schema: z.ZodType) =>
   z.toJSONSchema(schema, { target: "draft-7", cycles: "ref" });
 /** Creates an independent HTTP application without opening a listening socket. */
 export function createApp(options: AppOptions = {}): FastifyInstance {
+  const limits = options.limits ?? readLimits();
+  const admission = new Admission(limits);
+  const verify = authenticator(options.clients);
   const app = Fastify({
+    logger: options.log ?? false,
+    logController: new Fastify.LogController({ disableRequestLogging: true }),
+    bodyLimit: limits.bodyBytes,
     genReqId: () => randomUUID(),
     ajv: {
       customOptions: {
@@ -33,9 +49,37 @@ export function createApp(options: AppOptions = {}): FastifyInstance {
     },
   });
   const registry = options.registry ?? new Registry();
+  app.addHook("preSerialization", async (req, reply, payload) => {
+    if (
+      reply.statusCode === 200 &&
+      req.routeOptions.url?.startsWith("/api/v1/generate/")
+    ) {
+      if (Buffer.byteLength(JSON.stringify(payload)) > limits.outputBytes)
+        throw new GatewayError("INVALID_OUTPUT");
+    }
+    return payload;
+  });
+  app.addHook("preClose", async () => admission.shutdown());
+  const metadata = new WeakMap<
+    FastifyRequest,
+    { clientId?: string; capability?: Operation; errorCode?: string }
+  >();
+  app.addHook("onResponse", async (req, reply) => {
+    req.log.info(
+      {
+        requestId: req.id,
+        ...metadata.get(req),
+        status: reply.statusCode,
+        elapsedMs: reply.elapsedTime,
+      },
+      "request completed",
+    );
+  });
   const allowed = (req: FastifyRequest) => {
-    if (!options.authorize) throw new GatewayError("UNAUTHENTICATED");
-    return options.authorize(req);
+    if (options.authorize) return options.authorize(req);
+    const client = verify(req.headers.authorization);
+    metadata.set(req, { clientId: client.id });
+    return client.operations;
   };
   app.setErrorHandler((err, req, reply) => {
     const code =
@@ -48,6 +92,7 @@ export function createApp(options: AppOptions = {}): FastifyInstance {
               err.statusCode === 400
             ? "INVALID_REQUEST"
             : "INTERNAL_ERROR";
+    metadata.set(req, { ...metadata.get(req), errorCode: code });
     reply.code(statusCodes[code]).send({
       error: {
         code,
@@ -136,9 +181,24 @@ export function createApp(options: AppOptions = {}): FastifyInstance {
             response: { ...errors, 200: response },
           },
         },
-        async () => {
+        async (req, reply) => {
+          metadata.set(req, { ...metadata.get(req), capability: op });
+          const input = requests[op].parse(req.body);
+          checkBytes(input.prompt, limits.promptBytes);
+          if ("schema" in input)
+            checkBytes(JSON.stringify(input.schema), limits.schemaBytes);
           registry.resolve(op);
-          throw new GatewayError("CAPABILITY_UNAVAILABLE");
+          const connection = new AbortController();
+          const abort = () =>
+            connection.abort(new GatewayError("DEADLINE_EXCEEDED"));
+          reply.raw.once("close", abort);
+          try {
+            return await admission.run(req.id, connection.signal, async () => {
+              throw new GatewayError("CAPABILITY_UNAVAILABLE");
+            });
+          } finally {
+            reply.raw.off("close", abort);
+          }
         },
       );
     }
