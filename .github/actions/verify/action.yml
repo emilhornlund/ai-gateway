@@ -1,0 +1,28 @@
+name: Verify gateway
+description: Run repository gates and smoke-test the selected local image
+inputs:
+  image:
+    description: Local Linux amd64 image
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+      with:
+        node-version-file: .nvmrc
+    - shell: bash
+      run: npm install --global pnpm@12.23.0
+    - shell: bash
+      run: pnpm install --frozen-lockfile
+    - shell: bash
+      run: pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm openapi && pnpm openapi:check
+    - shell: bash
+      run: git diff --exit-code -- docs/api/openapi.json
+    - shell: bash
+      run: pnpm exec openspec validate --all --strict
+    - shell: bash
+      run: python3 -B -m unittest discover -s .github/release -p 'test_*.py'
+    - shell: bash
+      env:
+        IMAGE: ${{ inputs.image }}
+      run: scripts/container-smoke.sh "$IMAGE"

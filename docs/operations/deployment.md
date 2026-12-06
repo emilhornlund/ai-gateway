@@ -6,4 +6,14 @@ The repository includes a [Compose example](../../infra/ai-gateway/compose.yaml)
 
 Verify the credential directory is owned by UID 1000 with mode 0700 before login. Use `docker compose exec --user node -e CODEX_HOME=/var/lib/ai-gateway/codex ai-gateway node node_modules/@openai/codex/bin/codex.js login --device-auth` for interactive operator login. Substitute `login status` or `logout` when required. Never share the credential volume between replicas or expose it in logs or backups without encryption.
 
-Trusted pushes to main publish a SHA tag after container smoke. Version tags vMAJOR.MINOR.PATCH additionally publish that version tag. Pull requests build and smoke without package-write permission. For upgrade or rollback, select the desired SHA tag, recreate the service using the same volume, then verify liveness and readiness. Remote publication, Portainer deployment and live authentication are separate operator actions.
+## CI and releases
+
+Pull requests targeting main and pushes to main run the read-only **Check** workflow. It runs the repository gates and builds and smoke-tests the Linux amd64 production image. If branch protection previously required the separate Container job, select the Check workflow’s `verify` job as the required check.
+
+In **Actions → Release → Run workflow**, select **main** and enter a stable version such as `v0.2.0`. The dispatch pins the commit even if main advances. For an existing private GHCR package, grant this repository write access under the package’s **Manage Actions access** settings. Repository policies must allow the release job to create tags and releases.
+
+The verification job builds the candidate or retrieves the existing SHA-tagged manifest, validates its source and revision, runs the shared gates, and transfers the tested image to the publishing job. Publication verifies both `sha-<full-commit>` and the version tag against the manifest digest before creating the Git tag and GitHub Release. Release notes include a digest-qualified pull reference.
+
+If publication stops midway, rerun the original Actions run to keep the commit and version. If the two-day verification artifact has expired, rerun all jobs. Matching tags are reused. Investigate conflicting tags or release notes before choosing another version. Reserve these tags for this workflow and keep registry write access limited to trusted publishers.
+
+For upgrade or rollback, use the digest from the desired release, recreate the private service with the existing credential volume, and verify liveness and readiness.
