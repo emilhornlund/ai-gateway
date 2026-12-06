@@ -86,11 +86,12 @@ export function createApp(options: AppOptions = {}): FastifyInstance {
       "request completed",
     );
   });
-  const allowed = (req: FastifyRequest) => {
-    if (options.authorize) return options.authorize(req);
+  const identity = (req: FastifyRequest) => {
+    if (options.authorize)
+      return { id: "fixture", operations: options.authorize(req) };
     const client = verify(req.headers.authorization);
     metadata.set(req, { clientId: client.id });
-    return client.operations;
+    return client;
   };
   app.setErrorHandler((err, req, reply) => {
     const code =
@@ -172,7 +173,7 @@ export function createApp(options: AppOptions = {}): FastifyInstance {
         },
       },
       async (req) => ({
-        capabilities: allowed(req).flatMap((op) => {
+        capabilities: identity(req).operations.flatMap((op) => {
           return (registry.routes[op] ?? []).map((route) => ({
             operation: op,
             model: route.model,
@@ -202,7 +203,8 @@ export function createApp(options: AppOptions = {}): FastifyInstance {
         "/api/v1/generate/" + op,
         {
           onRequest: async (req) => {
-            if (!allowed(req).includes(op)) throw new GatewayError("FORBIDDEN");
+            if (!identity(req).operations.includes(op))
+              throw new GatewayError("FORBIDDEN");
           },
           schema: {
             security,

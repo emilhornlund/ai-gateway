@@ -13,16 +13,12 @@ import type { Registry, ExecutionContext } from "./registry.js";
 import { checkBytes, type Limits } from "./security.js";
 import { checkExecution, type Admission } from "./admission.js";
 
-/** Executes a validated request once and returns only checked provider data. */
-export async function generate(
+/** Validates the request and captures its approved execution route without invoking a provider. */
+export function prepareGeneration(
   op: Operation,
   body: unknown,
   registry: Registry,
   limits: Limits,
-  admission: Admission,
-  id: string,
-  signal: AbortSignal,
-  onAdmit?: (queued: boolean, route: z.infer<typeof routeSelector>) => void,
 ) {
   const input = requests[op].parse(body);
   checkBytes(input.prompt, limits.promptBytes);
@@ -59,10 +55,9 @@ export async function generate(
       handler = provider.image;
     execute = (ctx) => handler(request, route.model, ctx);
   } else throw new GatewayError("CAPABILITY_UNAVAILABLE");
-  return admission.run(
-    id,
-    signal,
-    async (ctx) => {
+  return {
+    route,
+    run: async (ctx: ExecutionContext) => {
       let raw: unknown;
       try {
         if (!(await provider.ready()))
@@ -93,12 +88,28 @@ export async function generate(
       )
         throw new GatewayError("INVALID_OUTPUT");
       return {
-        requestId: id,
+        requestId: ctx.requestId,
         provider: route.provider,
         ...parsed.data,
         model: parsed.data.model ?? route.model,
       };
     },
-    (queued) => onAdmit?.(queued, route),
+  };
+}
+
+/** Executes a validated request once and returns only checked provider data. */
+export async function generate(
+  op: Operation,
+  body: unknown,
+  registry: Registry,
+  limits: Limits,
+  admission: Admission,
+  id: string,
+  signal: AbortSignal,
+  onAdmit?: (queued: boolean, route: z.infer<typeof routeSelector>) => void,
+) {
+  const prepared = prepareGeneration(op, body, registry, limits);
+  return admission.run(id, signal, prepared.run, (queued) =>
+    onAdmit?.(queued, prepared.route),
   );
 }
