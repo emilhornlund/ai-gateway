@@ -28,9 +28,12 @@ From another terminal, run `curl --fail http://127.0.0.1:8080/api/v1/health`. To
 | GET | /api/v1/health | Process liveness |
 | GET | /api/v1/ready | Required providers' local readiness |
 | GET | /api/v1/capabilities | Authorized configured operations, models and options |
-| POST | /api/v1/generate/text | Generate text |
-| POST | /api/v1/generate/structured | Generate independently validated JSON |
-| POST | /api/v1/generate/image | Generate one verified image |
+| POST | /api/v1/generate/text | Generate text synchronously or submit a background job |
+| POST | /api/v1/generate/structured | Generate independently validated JSON synchronously or as a background job |
+| POST | /api/v1/generate/image | Generate one verified image synchronously |
+| GET | /api/v1/jobs/{id} | Poll a background job for its status, result or error |
+
+Health and readiness are anonymous. All other routes require a client bearer token. See [background generation](#background-generation) for setup and polling.
 
 The service targets a private Docker network on Linux amd64. Use the deployment example without host ports. Live provider access, publication and deployment require operator action.
 
