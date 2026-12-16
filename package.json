@@ -10,7 +10,7 @@
     "format:check": "prettier --check src test examples \"scripts/*.mjs\" *.json *.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && node scripts/build-codex-catalog.mjs",
     "start": "node --env-file-if-exists=.env dist/main.js",
     "openapi": "pnpm build && node scripts/openapi.mjs",
     "openapi:check": "validate-api docs/api/openapi.json"

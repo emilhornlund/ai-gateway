@@ -12,3 +12,4 @@
 **/.codex
 !scripts/
 !scripts/codex-exec.mjs
+!scripts/build-codex-catalog.mjs
