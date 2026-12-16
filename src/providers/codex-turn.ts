@@ -3,7 +3,8 @@ import {
   type CodexOptions,
   type ThreadOptions,
   type TurnOptions,
-  type RunResult as Turn,
+  type RunStreamedResult,
+  type Usage,
 } from "@openai/codex-sdk";
 import { z } from "zod";
 import { fileURLToPath } from "node:url";
@@ -18,7 +19,10 @@ export const jobSchema = z.strictObject({
 });
 type Start = (options: CodexOptions) => {
   startThread(options: ThreadOptions): {
-    run(prompt: string, options: TurnOptions): Promise<Turn>;
+    runStreamed(
+      prompt: string,
+      options: TurnOptions,
+    ): Promise<RunStreamedResult>;
   };
 };
 export function codexError(error: unknown): GatewayError {
@@ -50,6 +54,12 @@ export async function runTurn(
     },
     config: {
       forced_login_method: "chatgpt",
+      model_catalog_json: fileURLToPath(
+        new URL("../models.json", import.meta.url),
+      ),
+      model_instructions_file: fileURLToPath(
+        new URL("../instructions.md", import.meta.url),
+      ),
       log_dir: scratch,
       sqlite_home: scratch,
       history: { persistence: "none" },
@@ -59,6 +69,15 @@ export async function runTurn(
       project_doc_max_bytes: 0,
       features: {
         shell_tool: false,
+        sleep_tool: false,
+        apps: false,
+        browser_use: false,
+        computer_use: false,
+        hooks: false,
+        unified_exec: false,
+        tool_suggest: false,
+        code_mode: false,
+        code_mode_only: false,
         goals: false,
         view_image: false,
         image_generation: false,
@@ -86,30 +105,40 @@ export async function runTurn(
         ? { modelReasoningEffort: job.reasoningEffort }
         : {}),
     });
-    const turn = await thread.run(job.prompt, {
-      signal,
+    const stop = new AbortController();
+    const { events } = await thread.runStreamed(job.prompt, {
+      signal: AbortSignal.any([signal, stop.signal]),
       ...(job.schema ? { outputSchema: job.schema } : {}),
     });
+    let text = "";
+    let usage: Usage | undefined;
+    for await (const event of events) {
+      if (event.type === "turn.failed") throw new Error(event.error.message);
+      if (event.type === "error") throw new Error(event.message);
+      if (event.type === "turn.completed") usage = event.usage;
+      if ("item" in event) {
+        const { item } = event;
+        if (item.type !== "agent_message" && item.type !== "reasoning") {
+          stop.abort();
+          throw new GatewayError("INVALID_OUTPUT");
+        }
+        if (event.type === "item.completed" && item.type === "agent_message")
+          text = item.text;
+      }
+    }
     if (
-      (job.maxTokens !== undefined &&
-        (!turn.usage || turn.usage.output_tokens > job.maxTokens)) ||
-      turn.items.some(
-        (item) => !["agent_message", "reasoning"].includes(item.type),
-      ) ||
-      !turn.finalResponse.trim() ||
-      Buffer.byteLength(turn.finalResponse) > job.maxBytes
+      !usage ||
+      (job.maxTokens !== undefined && usage.output_tokens > job.maxTokens) ||
+      !text.trim() ||
+      Buffer.byteLength(text) > job.maxBytes
     )
       throw new GatewayError("INVALID_OUTPUT");
     return {
-      text: turn.finalResponse,
-      ...(turn.usage
-        ? {
-            usage: {
-              inputTokens: turn.usage.input_tokens,
-              outputTokens: turn.usage.output_tokens,
-            },
-          }
-        : {}),
+      text,
+      usage: {
+        inputTokens: usage.input_tokens,
+        outputTokens: usage.output_tokens,
+      },
     };
   } catch (error) {
     throw codexError(error);

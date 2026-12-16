@@ -1,23 +1,90 @@
+import type { ThreadEvent, TurnOptions } from "@openai/codex-sdk";
 import { expect, it, vi } from "vitest";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runTurn, codexError, jobSchema } from "../src/providers/codex-turn.js";
 import { codexProvider } from "../src/providers/codex.js";
+const message: ThreadEvent = {
+  type: "item.completed",
+  item: { type: "agent_message", id: "a", text: "fixture" },
+};
+const completion: ThreadEvent = {
+  type: "turn.completed",
+  usage: {
+    input_tokens: 2,
+    output_tokens: 1,
+    cached_input_tokens: 0,
+    cache_write_input_tokens: 0,
+    reasoning_output_tokens: 0,
+  },
+};
+async function* stream(events: ThreadEvent[]) {
+  yield* events;
+}
+
+function fixture(
+  events: (options: TurnOptions) => AsyncGenerator<ThreadEvent>,
+) {
+  return runTurn(
+    { prompt: "fixture", model: "m", maxBytes: 100, maxTokens: 1 },
+    "/scratch",
+    "/credentials",
+    new AbortController().signal,
+    () => ({
+      startThread: () => ({
+        runStreamed: async (_prompt, options) => ({ events: events(options) }),
+      }),
+    }),
+  );
+}
+
+it.each(["item.started", "item.updated", "item.completed"] as const)(
+  "aborts immediately on unexpected %s",
+  async (type) => {
+    let aborted = false;
+    const continued = vi.fn();
+    await expect(
+      fixture(async function* ({ signal }) {
+        try {
+          yield { type, item: { id: "x", type: "todo_list", items: [] } };
+          continued();
+          yield completion;
+        } finally {
+          aborted = signal?.aborted === true;
+        }
+      }),
+    ).rejects.toMatchObject({ code: "INVALID_OUTPUT" });
+    expect(aborted).toBe(true);
+    expect(continued).not.toHaveBeenCalled();
+  },
+);
+
+it("rejects incomplete or over-budget turns and sanitizes provider throttling", async () => {
+  await expect(fixture(() => stream([message]))).rejects.toMatchObject({
+    code: "INVALID_OUTPUT",
+  });
+  await expect(
+    fixture(() =>
+      stream([
+        message,
+        { ...completion, usage: { ...completion.usage, output_tokens: 2 } },
+      ]),
+    ),
+  ).rejects.toMatchObject({ code: "INVALID_OUTPUT" });
+  await expect(
+    fixture(() =>
+      stream([{ type: "turn.failed", error: { message: "429 private" } }]),
+    ),
+  ).rejects.toMatchObject({ code: "RATE_LIMITED", message: "RATE_LIMITED" });
+});
+
 it("maps one scoped SDK turn, usage, schema and reasoning without ambient keys", async () => {
   const signal = new AbortController().signal;
-  const run = vi.fn(async () => ({
-    items: [],
-    finalResponse: "fixture",
-    usage: {
-      input_tokens: 2,
-      output_tokens: 1,
-      cached_input_tokens: 0,
-      cache_write_input_tokens: 0,
-      reasoning_output_tokens: 0,
-    },
+  const runStreamed = vi.fn(async () => ({
+    events: stream([message, completion]),
   }));
-  const startThread = vi.fn(() => ({ run })),
+  const startThread = vi.fn(() => ({ runStreamed })),
     start = vi.fn(() => ({ startThread }));
   const schema = { type: "object" };
   const result = await runTurn(
@@ -54,7 +121,10 @@ it("maps one scoped SDK turn, usage, schema and reasoning without ambient keys",
       networkAccessEnabled: false,
     }),
   );
-  expect(run).toHaveBeenCalledWith("fixture", { signal, outputSchema: schema });
+  expect(runStreamed).toHaveBeenCalledWith("fixture", {
+    signal: expect.any(AbortSignal),
+    outputSchema: schema,
+  });
 });
 it("maps local readiness, invalid structured output, auth and quota safely", async () => {
   const home = await mkdtemp(join(tmpdir(), "codex-test-"));

@@ -7,6 +7,7 @@ RUN npm install --global "$(node -p 'require("./package.json").packageManager')"
 RUN pnpm install --frozen-lockfile
 COPY tsconfig*.json ./
 COPY src ./src
+COPY scripts/build-codex-catalog.mjs ./scripts/build-codex-catalog.mjs
 RUN pnpm build
 
 FROM build AS production-deps

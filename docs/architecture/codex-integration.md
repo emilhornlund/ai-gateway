@@ -12,7 +12,7 @@ The operator runs `codex login --device-auth` with the same runtime version, ser
 
 - Construct the client with an explicit environment allowlist. The installed SDK copies the entire parent environment when env is omitted. Omit apiKey and alternate endpoints. Keep provider billing and model selection under operator control.
 - Create a fresh thread and scratch directory per request. ThreadOptions supports workingDirectory, skipGitRepoCheck, model, modelReasoningEffort, read-only sandbox, disabled network access and web search, and approvalPolicy never. Sandbox and approval choices alone allow some tools. Inspect the effective tool inventory inside the worker container before enabling it.
-- Pass outputSchema for structured work and validate parsed output independently. Turn reports finalResponse and nullable usage. Map input_tokens and output_tokens when available. Model-specific reasoning support and quota require separate live checks. No typed per-turn output-token limit appears in this version. Use bounded runtime configuration where supported and enforce byte limits independently.
+- Pass outputSchema for structured work and validate parsed output independently. Consume runStreamed events. Require a completed message and turn usage. Abort at the first unexpected item, including started and updated items. This limits further work but cannot prevent actions already taken before notification. Map input_tokens and output_tokens when available. Model-specific reasoning support and quota require separate live checks. No typed per-turn output-token limit appears in this version. Use bounded runtime configuration where supported and enforce byte limits independently.
 - TurnOptions.signal reaches the spawned process. The SDK calls kill during cleanup but does not expose a process-tree termination handshake. For hard deadlines, isolate SDK execution in an owned process group, terminate it on abort and confirm exit before releasing concurrency. The SDK collects stderr and may embed it in an exception. Map failures without exposing the original error.
 - The SDK accepts text and local image input. It has no typed single-image generation result. Keep image generation out of this adapter unless a subsequent investigation establishes a supported output contract.
 
@@ -27,3 +27,18 @@ A codex route registers the official adapter. GATEWAY_CODEX_HOME selects a dedic
 For an operator-controlled live smoke test, configure a text route with an available account model and provision a client allowed text access. Confirm readiness locally, then POST a non-sensitive prompt to the text route with that client's token. Repeat with a closed object schema on a structured route and verify the returned value. Check that the credential store survives a service restart. Log out and confirm readiness becomes unavailable for required routes.
 
 The compiled adapter's effective tool inventory was exercised against a loopback Responses fixture in a non-root, read-only, network-isolated Linux container. The check rejects every model-facing tool except the non-executing request_user_input function. The fixture supplied no credentials and performed no inference. Container tests separately verified missing login status, SDK option mapping and cancellation of a worker with a live child. The built-in OpenAI provider rejects custom retry settings under its reserved provider ID. Gateway admission never retries a turn; the runtime retains its own transport retry policy.
+
+## Restricting built-in tools
+
+Run `pnpm build` after installing the pinned CLI. The build derives a local
+`model_catalog_json` from `codex debug models --bundled` and writes the
+server-owned `model_instructions_file` alongside it. This keeps the coding
+assistant defaults out of generation and disables model-specific tool modes,
+shell, REPL and delegation. New models require a compatible bundled catalog.
+Never supply these paths through client input. Roll back the complete image
+if the pinned CLI or catalog is incompatible.
+
+Run `node scripts/check-codex-tools.mjs` after building. The loopback fixture
+inspects top-level and incremental tool declarations, including nested namespaces.
+Only the non-executing request_user_input function is tolerated. The stream
+guard separately aborts any reported tool item. Repeat this check on CLI upgrades.

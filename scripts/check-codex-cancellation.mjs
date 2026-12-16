@@ -41,7 +41,7 @@ try {
     home,
     {
       prompt: String(server.address().port),
-      model: "gpt-5.3-codex",
+      model: "gpt-6.2-sol",
       maxBytes: 200,
     },
     { requestId: "smoke", signal, deadline: Date.now() + 20000 },

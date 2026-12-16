@@ -4,6 +4,13 @@ import { Codex } from "@openai/codex-sdk";
 import { runTurn } from "../dist/providers/codex-turn.js";
 import { zstdDecompressSync, gunzipSync } from "node:zlib";
 let names;
+function flatten(tools) {
+  return tools.flatMap((t) =>
+    t.type === "namespace" && Array.isArray(t.tools)
+      ? flatten(t.tools)
+      : [[t.type, t.name]],
+  );
+}
 const server = createServer(async (req, res) => {
   const parts = [];
   for await (const chunk of req) parts.push(chunk);
@@ -11,7 +18,14 @@ const server = createServer(async (req, res) => {
   if (req.headers["content-encoding"] === "zstd") buf = zstdDecompressSync(buf);
   if (req.headers["content-encoding"] === "gzip") buf = gunzipSync(buf);
   const body = JSON.parse(buf.toString());
-  names = body.tools?.map((t) => [t.type, t.name, t.tools?.map((x) => x.name)]);
+  const incremental = body.input.filter(
+    (item) => item.type === "additional_tools",
+  );
+  if (body.tools || incremental.length)
+    names = flatten([
+      ...(body.tools ?? []),
+      ...incremental.flatMap((item) => item.tools),
+    ]);
   res.writeHead(400, { "content-type": "application/json" });
   res.end('{"error":{"message":"fixture finished"}}');
 });
@@ -20,7 +34,7 @@ const dir = await mkdtemp("/tmp/turn-");
 const addr = server.address();
 try {
   await runTurn(
-    { prompt: "fixture", model: "gpt-5.3-codex", maxBytes: 200 },
+    { prompt: "fixture", model: "gpt-6.2-sol", maxBytes: 200 },
     dir,
     dir,
     AbortSignal.timeout(15000),
