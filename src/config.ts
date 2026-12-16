@@ -26,3 +26,10 @@ export function readJsonSetting<T>(
     throw new Error("Invalid " + name);
   }
 }
+
+/** Reads a decimal TCP listener port without enabling ephemeral port selection. */
+export function readPort(raw = "8080"): number {
+  if (!/^[1-9][0-9]{0,4}$/.test(raw) || Number(raw) > 65535)
+    throw new Error("Invalid GATEWAY_PORT");
+  return Number(raw);
+}

@@ -1,3 +1,4 @@
+import { readPort } from "./config.js";
 import { imageModels } from "./providers/image.js";
 import { apiProvider } from "./providers/openai.js";
 import { codexProvider } from "./providers/codex.js";
@@ -52,7 +53,7 @@ const app = createApp({
 const bind = process.env.GATEWAY_BIND ?? "127.0.0.1";
 if (bind !== "127.0.0.1" && bind !== "0.0.0.0")
   throw new Error("Invalid GATEWAY_BIND");
-await app.listen({ host: bind, port: 8080 });
+await app.listen({ host: bind, port: readPort(process.env.GATEWAY_PORT) });
 for (const signal of ["SIGTERM", "SIGINT"] as const) {
   process.once(signal, () => void app.close());
 }

@@ -58,3 +58,10 @@ Each object in GATEWAY_ROUTES, GATEWAY_CLIENTS and GATEWAY_LIMITS must have uniq
 ## Job storage
 
 Set `GATEWAY_JOBS_DIR` to an absolute, private directory owned by the service user to enable durable job storage. Omit it to keep storage disabled. One gateway process owns the directory at a time. `GATEWAY_JOB_STORAGE_BYTES` defaults to 268435456 (256 MiB); allowed values are integer bytes from 1 MiB to 1 TiB. Leave additional free space for the SQLite journal and filesystem metadata. Job payloads and results are sensitive. Protect this directory separately from provider credentials.
+
+## Local listener
+
+Run `GATEWAY_PORT=8081 pnpm start` after building to share a host with another
+service on 8080. This optional, non-secret TCP port accepts decimal integers
+from 1 through 65535 without leading zeros. Unset it and restart to restore
+8080. Keep the default for the container health check.
