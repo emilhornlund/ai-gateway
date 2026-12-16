@@ -8,6 +8,8 @@
 | 400 or 413 | Reduce the request or select an advertised option. Validate structured schemas against the supported subset and configured byte limits. |
 | 422 | Inspect authorized discovery and the explicit route table. Configure an adapter for the operation if required. |
 | 429 | QUEUE_FULL means local admission is saturated. RATE_LIMITED means the upstream provider reported a limit. Reduce concurrent work or wait for quota recovery. |
+| Job polling returns 404 JOB_NOT_FOUND | Use the returned polling URL and the owning client identity with permission for the original operation. Check that storage is enabled and the result is within its one-hour retention window. |
+| Async submission returns 422 CAPABILITY_UNAVAILABLE | Check that GATEWAY_JOBS_DIR is configured and the requested text or structured route exists. |
 | Async submission returns 409 | The same client already used this key for different input. Recover the original request or use a new key only for deliberately new work. |
 | Async submission returns 503 JOB_STORAGE_FULL | Accepted jobs reserve room for their results. Inspect storage metrics and disk free space. Wait for retention cleanup or increase the storage budget and restart. Keep the same key on retry. |
 | Job is outcome_unknown | The gateway lost certainty after dispatch. The upstream may have consumed quota. Polling is safe; a new submission with a fresh key can generate again. |
